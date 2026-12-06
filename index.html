@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 精神小檢查｜駕駛疲勞偵測網頁版</title>
+<meta name="theme-color" content="#FFFBF3">
+<meta name="description" content="AI 駕駛疲勞偵測：一分鐘小檢查與駕駛模擬即時警示（人因工程實務 第 4 組）">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Huninn&display=swap");
+:root{--bg:#FFFBF3;--card:rgba(255,255,255,.82);--line:#F1E4D3;--ink:#5A4A3E;--sub:#9A8C7E;--mint:#5BBF9A;--mintD:#2E9C7E;--peach:#F4A06B;--apricot:#F7C59F;--honey:#F2C14E;--rose:#E8798A;--sky:#78BED7;
+  --round:"Huninn","jf-openhuninn-2.0","Noto Sans TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--round);color:var(--ink);font-size:15px;line-height:1.7;letter-spacing:.3px;background:var(--bg);min-height:100vh;
+  background-image:radial-gradient(circle at 8% 0%,rgba(255,214,170,.55),transparent 38%),radial-gradient(circle at 96% 12%,rgba(170,228,206,.45),transparent 36%),radial-gradient(circle at 70% 100%,rgba(255,226,196,.45),transparent 40%);background-attachment:fixed}
+.motes{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.motes span{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.9),rgba(255,236,190,0) 70%);animation:float 18s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(18px,-26px)}}
+@media(prefers-reduced-motion:reduce){.motes span{animation:none}}
+.topbar,main,footer{position:relative;z-index:1}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:20px 34px 10px;max-width:1320px;margin:0 auto}
+.eng{display:none}
+.brand{display:flex;align-items:center;gap:14px}
+.brand::before{content:"☀️";font-size:30px;width:54px;height:54px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(135deg,#FFE7CF,#D7F2E6);box-shadow:0 6px 16px -8px rgba(244,160,107,.6)}
+.brand h1{font-weight:700;font-size:25px;margin:0;letter-spacing:1px}
+.brand h1 small{font-size:14px;color:var(--peach);font-weight:400;margin-left:10px;background:#FFF1E4;padding:2px 10px;border-radius:20px}
+.brand .sub{font-size:12.5px;color:var(--sub)}
+.sys{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--ink)}
+.sys>span{background:var(--card);border:1px solid var(--line);padding:5px 12px;border-radius:20px}
+.sys .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#E6DDD0;margin-right:6px;vertical-align:1px}
+.sys .dot.on{background:var(--mint);box-shadow:0 0 0 3px rgba(91,191,154,.2)}
+#fps{display:none}
+.infoBtn{background:#fff;border:1.5px solid var(--mint);color:var(--mintD);border-radius:20px;padding:5px 14px;font-family:var(--round);font-size:13.5px;cursor:pointer}
+.infoBtn:hover{background:var(--mint);color:#fff}
+main{max-width:1320px;margin:0 auto;padding:16px 34px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:24px;padding:20px 22px;box-shadow:0 14px 34px -22px rgba(214,150,100,.55)}
+.panel h2{font-size:17px;font-weight:700;margin:0 0 12px}
+.panel h2 span{color:var(--sub);font-weight:400;font-size:13px;margin-left:8px}
+.polaroid{padding:6px;border-radius:22px;background:linear-gradient(135deg,#BFEBD8,#FFD9BC)}
+.vwrap{position:relative;background:#F3E9DC;overflow:hidden;aspect-ratio:4/3;border-radius:17px}
+.vwrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:saturate(1.05) brightness(1.04)}
+.vwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.cap2{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 2px;color:var(--ink)}
+.cap2 .hand{font-size:15px;color:var(--mintD)}
+.cap2 .meta{font-size:12.5px;color:var(--ink);text-align:right;line-height:1.5}
+.hud{display:none}
+.idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;color:var(--ink);padding:20px;background:linear-gradient(135deg,rgba(255,233,214,.9),rgba(217,241,231,.9))}
+.idle b{font-size:20px}
+.privacy{font-size:12.5px;color:var(--sub);margin-top:12px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.steps div{text-align:center;font-size:13.5px;padding:6px 2px;color:var(--sub);background:#FBF4EA;border-radius:20px}
+.steps div.on{color:#fff;background:linear-gradient(135deg,var(--mint),#7FD3B3);box-shadow:0 6px 14px -8px var(--mint)}
+.steps div.done{color:var(--mintD);background:#E3F5EC}
+.instr{padding:12px 16px;min-height:100px;background:linear-gradient(135deg,#FFF6EC,#F1FAF5);border-radius:18px}
+.instr .big{font-size:26px;font-weight:700}
+.instr .small{font-size:14px;color:var(--sub);margin-top:2px}
+.prog{height:6px;background:#F1E4D3;margin-top:10px;border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--apricot),var(--mint));border-radius:3px}
+.scope{margin-top:12px;border:1px solid var(--line);padding:8px 12px 6px;background-color:#FFFDF8;border-radius:16px;background-image:radial-gradient(rgba(150,130,110,.16) 1px,transparent 1px);background-size:12px 12px}
+.lab{font-size:12.5px;color:var(--sub);display:flex;justify-content:space-between}
+#spark{width:100%;height:80px;display:block;margin-top:2px}
+.row2{display:grid;grid-template-columns:140px 1fr;gap:10px;margin-top:10px}
+.ring{border:1px solid var(--line);padding:8px 4px;text-align:center;background:#FFFDF8;border-radius:16px}
+#ringC,#dRing{width:130px;height:128px;display:block;margin:0 auto}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.num{border:1px solid var(--line);padding:7px 14px;background:#FFFDF8;border-radius:16px}
+.num b{display:block;font-size:26px;font-weight:700;color:var(--ink)}
+.leds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.led{border-radius:30px;padding:7px 4px;text-align:center;font-size:14.5px;color:var(--sub);background:#FBF4EA;transition:.2s}
+.led i{font-style:normal;margin-right:4px;filter:grayscale(1);opacity:.45}
+.led.on{background:var(--c);color:#fff;box-shadow:0 8px 16px -8px var(--c);transform:translateY(-1px)}
+.led.on i{filter:none;opacity:1}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+button.b{font-family:var(--round);font-size:14.5px;padding:8px 18px;border-radius:24px;border:1.5px solid var(--mint);background:#fff;color:var(--mintD);cursor:pointer}
+button.b.pri{background:linear-gradient(135deg,var(--mint),#7FD3B3);border-color:transparent;color:#fff;box-shadow:0 8px 18px -10px var(--mintD)}
+button.b.pri:hover{filter:brightness(1.05);box-shadow:0 8px 22px -8px var(--mint)}
+button.b:disabled{opacity:.45;cursor:default}
+select{font-family:var(--round);font-size:13.5px;padding:5px 8px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.ctrl label{font-size:13.5px;color:var(--sub)}
+.err{display:none;margin-top:10px;background:#FFE9EC;color:#A0414F;border:1px solid #F6C3CB;padding:8px 10px;border-radius:12px;font-size:13.5px}
+#results{display:none;margin-top:30px}
+.rhead{text-align:center;margin-bottom:18px}
+.rhead h2{margin:0;font-size:27px;font-weight:700}
+.rhead h2 small{display:block;font-weight:400;color:var(--peach);font-size:14px}
+.rhead .meta{font-size:12.5px;color:var(--sub);margin-top:4px}
+.sec{margin-bottom:20px}
+.sec h3{font-size:18px;font-weight:700;margin:0 0 8px}
+.cap{font-size:14px;margin:12px 0 6px;color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line)}
+thead th{background:#EAF7F1;color:var(--mintD);font-weight:700;border:none}
+thead th:first-child{border-radius:12px 0 0 12px}thead th:last-child{border-radius:0 12px 12px 0}
+td:first-child,th:first-child{text-align:left}
+.note{font-size:12.5px;color:var(--sub);margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.verdict{border-radius:18px;background:linear-gradient(135deg,#FFF6EC,#F1FAF5);padding:18px;display:flex;flex-direction:column;justify-content:center;height:100%;border-left:6px solid var(--vc,var(--mint))}
+.verdict .lv{font-size:28px;font-weight:700;color:var(--vc)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.kpis div{padding:10px;text-align:center;background:#FFFDF8;border:1px solid var(--line);border-radius:16px}
+.kpis>div>span{display:block;font-size:12.5px;color:var(--sub)}
+.kpis b{font-size:28px;font-weight:700;color:var(--mintD)}
+.concl{padding:12px 16px 12px 34px;margin:0;background:#FFFDF8;border:1px solid var(--line);border-radius:16px}
+.concl li{margin:5px 0}
+canvas.chart{width:100%;display:block;border:1px solid var(--line);background:#FFFDF8;border-radius:16px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.tip{display:inline-grid;place-items:center;width:17px;height:17px;background:#EAF7F1;border-radius:50%;font-size:11px;color:var(--mintD);margin-left:5px;cursor:help;position:relative;vertical-align:1px}
+.tip:hover::after{content:attr(data-tip);position:absolute;left:22px;top:-6px;width:260px;background:#fff;border:1px solid var(--mint);color:var(--ink);font-size:12.5px;padding:8px 12px;border-radius:12px;z-index:9;text-align:left;line-height:1.6;white-space:normal;box-shadow:0 10px 24px -12px rgba(0,0,0,.3)}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(480px,94vw);background:#FFFBF3;border-radius:24px 0 0 24px;box-shadow:-12px 0 40px rgba(214,150,100,.3);transform:translateX(105%);transition:transform .3s;z-index:20;overflow:auto;padding:22px 24px}
+.drawer.open{transform:none}
+.drawer h2{margin:0;font-size:22px;font-weight:700}
+.drawer .x{position:absolute;top:16px;right:18px}
+.drawer .item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.drawer .item h4{margin:0 0 4px;font-size:16px;color:var(--mintD)}
+.drawer .item p{margin:3px 0;font-size:13.5px}
+.drawer .eq{background:#EAF7F1;padding:1px 8px;border-radius:10px}
+.drawer .ana{color:var(--sub);font-size:13px}
+.drawer table{font-size:13px;margin-top:4px}
+.drawer td[style*="var(--ok)"]{color:var(--mintD)!important}.drawer td[style*="var(--warn)"]{color:#C9962A!important}.drawer td[style*="var(--tired)"]{color:var(--peach)!important}.drawer td[style*="var(--danger)"]{color:var(--rose)!important}
+footer{font-size:12px;color:var(--sub);text-align:center;padding:12px}
+@media print{body{background:#fff}.topbar,.grid,.ctrlr,footer,.drawer,.motes{display:none!important}#results{display:block!important;margin:0}.panel{box-shadow:none;backdrop-filter:none}}
+/* ---------- home ---------- */
+#home{padding:10px 0 30px}
+.hero{text-align:center;margin:10px auto 26px;max-width:720px}
+.hero h2{font-size:30px;margin:0 0 6px}
+.hero p{color:var(--sub);margin:0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:980px;margin:0 auto}
+@media(max-width:760px){.modes{grid-template-columns:1fr}}
+.mode{cursor:pointer;text-align:left;border:none;font-family:var(--round);color:var(--ink);background:var(--card);border-radius:28px;padding:26px 26px 22px;box-shadow:0 16px 36px -22px rgba(214,150,100,.6);border:1px solid var(--line);transition:transform .15s, box-shadow .15s}
+.mode:hover{transform:translateY(-3px);box-shadow:0 22px 40px -20px rgba(214,150,100,.7)}
+.mode .ic{font-size:40px;width:72px;height:72px;border-radius:22px;display:grid;place-items:center;margin-bottom:12px}
+.mode h3{margin:0 0 4px;font-size:22px}
+.mode p{margin:0 0 12px;color:var(--sub);font-size:14.5px}
+.mode ul{margin:0;padding-left:20px;font-size:14px;line-height:1.9}
+.mode .go{display:inline-block;margin-top:14px;padding:8px 20px;border-radius:22px;color:#fff;font-weight:700}
+.safety{max-width:980px;margin:18px auto 0;text-align:center;font-size:13px;color:var(--sub)}
+.back{margin-bottom:14px}
+/* ---------- drive ---------- */
+.dwrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+@media(max-width:980px){.dwrap{grid-template-columns:1fr}}
+.scene{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:16/10;background:#FFE9D6;box-shadow:0 16px 34px -22px rgba(214,150,100,.6)}
+#road{position:absolute;inset:0;width:100%;height:100%}
+.pip{position:absolute;left:14px;bottom:14px;width:30%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#F3E9DC;border:3px solid #fff;box-shadow:0 8px 20px -10px rgba(0,0,0,.35)}
+.pip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.pip canvas{position:absolute;inset:0;width:100%;height:100%}
+.pip .tag{position:absolute;left:8px;top:6px;font-size:11px;background:rgba(255,255,255,.85);padding:1px 8px;border-radius:10px}
+.dhud{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.chip2{background:rgba(255,255,255,.88);border-radius:16px;padding:5px 14px;font-size:14px;box-shadow:0 4px 12px -6px rgba(0,0,0,.25)}
+.chip2 b{font-size:18px}
+.frame{position:absolute;inset:0;pointer-events:none;border-radius:24px;transition:box-shadow .3s}
+.frame.注意{box-shadow:inset 0 0 0 6px rgba(242,193,78,.85),inset 0 0 50px rgba(242,193,78,.55)}
+.frame.疲勞{animation:pulseO 1s infinite}
+@keyframes pulseO{0%,100%{box-shadow:inset 0 0 0 8px rgba(244,160,107,.9),inset 0 0 70px rgba(244,160,107,.6)}50%{box-shadow:inset 0 0 0 3px rgba(244,160,107,.5),inset 0 0 30px rgba(244,160,107,.3)}}
+.danger{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(232,121,138,.55);animation:flash .45s steps(2) infinite;color:#fff;text-align:center}
+.danger b{font-size:clamp(26px,5vw,52px);text-shadow:0 3px 12px rgba(160,40,60,.6)}
+.danger span{font-size:clamp(14px,2vw,20px);margin-top:6px}
+@keyframes flash{0%{background:rgba(232,121,138,.7)}50%{background:rgba(232,121,138,.25)}}
+.banner{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:#fff;border-radius:20px;padding:8px 18px;font-size:16px;font-weight:700;box-shadow:0 10px 24px -10px rgba(0,0,0,.3);display:none;white-space:nowrap}
+.dside .row{display:flex;gap:10px}
+#dLeds{align-content:center;gap:8px}
+#dLeds .led{padding:9px 4px;font-size:15px}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.big3 div{border:1px solid var(--line);background:#FFFDF8;border-radius:16px;padding:8px 10px;text-align:center}
+.big3 span{display:block;font-size:12.5px;color:var(--sub)}
+.big3 b{font-size:24px}
+.dmsg{margin-top:10px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,#FFF6EC,#F1FAF5);min-height:52px;font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(90,74,62,.35);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+.modal .box{background:#FFFBF3;border-radius:26px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:24px 26px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)}
+.modal h2{margin:0 0 4px}
+.sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.sumgrid div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.sumgrid span{display:block;font-size:12.5px;color:var(--sub)}
+.sumgrid b{font-size:24px}
+.bar{display:flex;height:18px;border-radius:9px;overflow:hidden;margin:6px 0 4px}
+.advice{background:linear-gradient(135deg,#FFF1E4,#E9F7F0);border-radius:16px;padding:12px 16px;margin-top:12px;font-size:15.5px}
+html{background:#FFFBF3}
+@media(max-width:600px){.brand .sub,.brand h1 small{display:none}.brand::before{width:44px;height:44px;font-size:24px}main{padding:12px 14px 30px}.topbar{padding:14px 16px 6px}.brand h1{font-size:20px}.sys>span:first-child{display:none}.big3 b{font-size:20px}.pip{width:38%}button.b{padding:10px 18px;font-size:15.5px}}
+
+</style>
+</head>
+<body>
+<div class="motes" id="motes"></div>
+<div class="topbar">
+  <div class="brand"><div class="eng">Eyes · Rest · Breathe</div><h1>AI 駕駛疲勞偵測<small>精神小檢查</small></h1><div class="sub">人因工程實務 第 4 組｜指導老師：陳宏瑞</div></div>
+  <div class="sys"><span id="clk">—</span><span id="fps"></span><span><span class="dot" id="mdot"></span><span id="mst">等待中</span></span><button class="infoBtn" id="infoOpen">💡 AI 怎麼算？</button></div>
+</div>
+<main>
+<section id="home">
+  <div class="hero"><h2>今天想做哪一種檢查？</h2><p>AI 會透過鏡頭看你的眼睛，所有運算都在你的裝置裡完成，不錄影、不上傳。</p></div>
+  <div class="modes">
+    <button class="mode" id="goCheck"><div class="ic" style="background:#E3F5EC">⏱</div><h3>① 一分鐘小檢查</h3><p>跟著提示做，測完產生分析報告</p>
+      <ul><li>測試者狀態：閉眼比例、眨眼、哈欠</li><li>AI 偵測準確性：正確率、漏報、誤報</li><li>自動圖表與結論，可匯出 CSV</li></ul><span class="go" style="background:linear-gradient(135deg,#5BBF9A,#7FD3B3)">開始小檢查 →</span></button>
+    <button class="mode" id="goDrive"><div class="ic" style="background:#FFF1E4">🚗</div><h3>② 駕駛模擬（即時警示）</h3><p>模擬車內監視器：一直看著你，想睡就提醒</p>
+      <ul><li>🍯 注意 → 🍑 疲勞 → 🌷 危險，分級警示</li><li>危險時警報＋紅色閃爍＋震動，直到睜眼</li><li>自動記錄「警報後幾秒睜眼」與行車小結</li></ul><span class="go" style="background:linear-gradient(135deg,#F4A06B,#F7C59F)">開始駕駛模擬 →</span></button>
+  </div>
+  <div class="safety">⚠ 本網頁為人因工程課程展示用途，非醫療或認證設備。請坐著使用，<b>切勿在實際開車時使用</b>。</div>
+</section>
+
+<section id="drive" style="display:none">
+  <button class="b back" id="backHome2">← 回首頁</button>
+  <div class="dwrap">
+    <div>
+      <div class="scene" id="scene">
+        <canvas id="road"></canvas>
+        <div class="frame" id="frame"></div>
+        <div class="banner" id="banner"></div>
+        <div class="pip"><video id="dvid" playsinline muted></video><canvas id="dcv"></canvas><span class="tag" id="ptag">鏡頭</span></div>
+        <div class="dhud"><div class="chip2">🕒 <b id="dTime">00:00</b></div><div class="chip2" id="dState">等待開始</div></div>
+        <div class="danger" id="danger"><b>⚠ 請睜開眼睛！</b><span>偵測到連續閉眼，可能正在打瞌睡</span></div>
+      </div>
+      <div class="privacy">影像只在這台裝置裡運算，不錄影、不上傳。請坐著使用，切勿在實際開車時使用。</div>
+    </div>
+    <div class="panel dside">
+      <h2>🚗 駕駛模擬<span>想睡就提醒你</span></h2>
+      <div class="instr"><div class="big" id="dBig">準備出發 ☀️</div><div class="small" id="dSmall">按「出發」後，先花 3 秒認識你的眼睛。</div><div class="prog"><i id="dProg"></i></div></div>
+      <div class="row2">
+        <div class="ring"><div class="lab" style="justify-content:center">精神太陽 PERCLOS</div><canvas id="dRing"></canvas></div>
+        <div class="leds" id="dLeds" style="grid-template-columns:1fr 1fr;margin-top:0">
+          <div class="led" data-s="清醒" style="--c:var(--mint)"><i>🍃</i>清醒</div>
+          <div class="led" data-s="注意" style="--c:var(--honey)"><i>🍯</i>注意</div>
+          <div class="led" data-s="疲勞" style="--c:var(--peach)"><i>🍑</i>疲勞</div>
+          <div class="led" data-s="危險" style="--c:var(--rose)"><i>🌷</i>危險</div>
+        </div>
+      </div>
+      <div class="big3"><div><span>🍯 注意</span><b id="cWarn">0</b></div><div><span>🍑 疲勞</span><b id="cTired">0</b></div><div><span>🌷 危險</span><b id="cDanger">0</b></div></div>
+      <div class="dmsg" id="dMsg">🍃 一路順風！</div>
+      <div class="ctrl">
+        <button class="b pri" id="dStart">▶ 出發</button>
+        <button class="b" id="dStop" disabled>■ 停車（看小結）</button>
+        <button class="b" id="dDoze" disabled title="示範用：模擬打瞌睡 2.5 秒">😴 模擬打瞌睡</button>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="dVoice" checked style="accent-color:#5BBF9A">語音</label>
+      </div>
+      <div class="err" id="dErr"></div>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="sumModal"><div class="box">
+  <h2>🚗 行車小結</h2><div class="note" id="sMeta"></div>
+  <div class="sumgrid">
+    <div><span>駕駛時間</span><b id="sDur">–</b></div><div><span>危險警報</span><b id="sDanger">–</b></div><div><span>警報後平均睜眼</span><b id="sReact">–</b></div>
+    <div><span>🍯 注意提醒</span><b id="sWarn">–</b></div><div><span>🍑 疲勞提醒</span><b id="sTired">–</b></div><div><span>最長閉眼</span><b id="sLong">–</b></div>
+  </div>
+  <div class="cap" style="margin:0">狀態比例</div>
+  <div class="bar" id="sBar"></div>
+  <div class="legend" id="sLegend"></div>
+  <div class="note" id="sReactList"></div>
+  <div class="advice" id="sAdvice"></div>
+  <div class="ctrl" style="justify-content:flex-end"><button class="b" id="sAgain">↻ 再開一次</button><button class="b pri" id="sClose">回首頁</button></div>
+</div></div>
+
+<div id="mode1" style="display:none">
+<button class="b back" id="backHome1">← 回首頁</button>
+<div class="grid">
+  <div class="panel">
+    <h2>👀 即時畫面<span>AI 正在看著你的眼睛</span></h2>
+    <div class="polaroid">
+      <div class="vwrap">
+        <video id="vid" playsinline muted></video><canvas id="cv"></canvas>
+        <div class="idle" id="idle"><b>按下「開始」，一分鐘檢查精神 ☀️</b><span>坐好、面向鏡頭，距離約 50～70 公分</span></div>
+      </div>
+      <div class="cap2"><span class="hand">🍃 今天的你</span><span class="meta"><span id="hFace">等你出現</span>・<span id="hT">00:00.0</span><br>EAR <span id="hEar">-.--</span>／門檻 <span id="hThr">-.--</span></span></div>
+    </div>
+    <div class="privacy">影像只在這台電腦裡運算，不錄影、不上傳。請坐在電腦前測試，不要在開車時使用。</div>
+  </div>
+  <div class="panel">
+    <h2>⏱ 一分鐘小檢查<span>跟著提示做就好</span></h2>
+    <div class="steps" id="steps"><div>① 校正</div><div>② 輕鬆看</div><div>③ 動動眼</div><div>④ 小報告</div></div>
+    <div class="instr"><div class="big" id="ibig">準備好了嗎？☀️</div><div class="small" id="ismall">選好時間，按下「開始」。</div><div class="prog"><i id="iprog"></i></div></div>
+    <div class="scope"><div class="lab"><span>眼睛的開合（EAR）</span><span>— 閉眼門檻</span></div><canvas id="spark"></canvas></div>
+    <div class="row2">
+      <div class="ring"><div class="lab" style="justify-content:center">精神太陽 PERCLOS</div><canvas id="ringC"></canvas></div>
+      <div class="nums">
+        <div class="num"><div class="lab">眨眼</div><b id="vBlink">0</b></div>
+        <div class="num"><div class="lab">哈欠</div><b id="vYawn">0</b></div>
+        <div class="num"><div class="lab">EAR</div><b id="vEar">-.---</b></div>
+        <div class="num"><div class="lab">這次閉眼</div><b id="vClosed">0.0s</b></div>
+      </div>
+    </div>
+    <div class="leds">
+      <div class="led" data-s="清醒" style="--c:var(--mint)"><i>🍃</i>清醒</div>
+      <div class="led" data-s="注意" style="--c:var(--honey)"><i>🍯</i>注意</div>
+      <div class="led" data-s="疲勞" style="--c:var(--peach)"><i>🍑</i>疲勞</div>
+      <div class="led" data-s="危險" style="--c:var(--rose)"><i>🌷</i>危險</div>
+    </div>
+    <div class="ctrl ctrlr">
+      <label>輕鬆看 <select id="natLen"><option value="20">20 秒</option><option value="30" selected>30 秒</option><option value="60">60 秒</option></select></label>
+      <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="voiceOn" checked style="accent-color:#5BBF9A">語音</label>
+      <select id="voiceSel" title="選擇語音" style="max-width:160px"><option value="">系統預設</option></select>
+      <button class="b" id="voiceTest" style="padding:6px 12px">試聽</button>
+      <button class="b pri" id="start">▶ 開始</button>
+      <button class="b" id="again" disabled>再一次</button>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+</div>
+
+<section id="results">
+  <div class="rhead"><h2>☀️ 今天的精神小報告<small>你的眼睛今天過得好嗎？</small></h2><div class="meta" id="rmeta"></div></div>
+  <div class="sec panel">
+    <h3>🍃 一、你的狀態</h3>
+    <div class="cap">表 1　輕鬆看的這段時間</div>
+    <table><thead><tr><th>指標</th><th>這次的數值</th><th>參考範圍</th><th>小結</th></tr></thead><tbody id="t1"></tbody></table>
+    <div class="note">閉眼以 EAR 低於你自己基準的 65% 判定；次數已換算為每分鐘。滑鼠移到 ⓘ 可看說明。</div>
+    <div class="cap" style="margin-top:14px">圖 1　時間軸</div><canvas class="chart" id="cTimeline" height="74"></canvas>
+    <div class="legend"><span><i style="background:var(--mint)"></i>清醒</span><span><i style="background:var(--honey)"></i>注意</span><span><i style="background:var(--peach)"></i>疲勞</span><span><i style="background:var(--rose)"></i>危險</span><span><i style="background:#E6DDD0"></i>沒看到臉</span></div>
+    <div class="two">
+      <div><div class="cap" style="margin-top:0">圖 2　狀態的比例</div><canvas class="chart" id="cDonut" height="186"></canvas></div>
+      <div style="display:flex;flex-direction:column"><div class="cap" style="margin-top:0">給你的一句話 <span class="tip" data-tip="五項指標各自檢查，超出參考範圍就加分（像健康檢查的紅字）：0 分清醒、1～2 分輕度、3～4 分中度、5 分以上重度疲勞。">i</span></div><div class="verdict" id="verd" style="flex:1"><div class="lv" id="vLv"></div><div id="vTxt" style="font-size:15.5px"></div><div class="note" id="vScore"></div></div></div>
+    </div>
+  </div>
+  <div class="sec panel">
+    <h3>🎯 二、AI 看得準嗎？</h3>
+    <div class="cap">表 2　做了什麼，AI 看到什麼</div>
+    <table><thead><tr><th>動作</th><th>做了幾次</th><th>AI 看到</th><th>正確率</th><th>漏報</th><th>誤報</th></tr></thead><tbody id="t2"></tbody></table>
+    <div class="kpis">
+      <div><span>整體正確率 <span class="tip" data-tip="AI 抓到的次數 ÷ 實際做的次數。">i</span></span><b id="kAcc">–</b></div>
+      <div><span>漏報率 <span class="tip" data-tip="有做動作但 AI 沒抓到 ÷ 實際做的次數。漏報最危險：該提醒卻沒提醒。">i</span></span><b id="kMiss">–</b></div>
+      <div><span>誤報率 <span class="tip" data-tip="正常眨眼被 AI 當成長閉眼 ÷ 眨眼次數。誤報太多會讓人嫌吵而關掉。">i</span></span><b id="kFa">–</b></div>
+      <div><span>平均判定時間 <span class="tip" data-tip="從鈴聲提示閉眼，到 AI 判定為長閉眼的時間；包含閉眼的反應時間，以及閉滿 1.0 秒的判定條件。">i</span></span><b id="kLat">–</b></div>
+    </div>
+  </div>
+  <div class="sec panel">
+    <h3>📈 三、眼睛的一分鐘</h3>
+    <div class="cap">圖 3　眼睛開合的曲線與 AI 的判斷</div>
+    <canvas class="chart" id="cEar" height="250"></canvas>
+    <div class="legend"><span><i style="background:var(--mintD)"></i>EAR</span><span><i style="background:var(--rose)"></i>閉眼門檻</span><span><i style="background:var(--sky)"></i>眨眼</span><span><i style="background:var(--peach)"></i>長閉眼（≥ 1.0 秒）</span><span><i style="background:#9678A0"></i>打哈欠</span></div>
+  </div>
+  <div class="sec panel">
+    <h3>💬 四、小結論</h3>
+    <ul class="concl" id="concl"></ul>
+  </div>
+  <div class="ctrl ctrlr" style="justify-content:center">
+    <button class="b pri" id="csv">下載原始數據 CSV</button>
+    <button class="b" id="csvE">下載事件紀錄 CSV</button>
+    <button class="b" id="print">列印／存成 PDF</button>
+  </div>
+</section>
+</div>
+</main>
+<footer>課程展示用途，非醫療或認證設備・AI 模型：Google MediaPipe Face Landmarker（468 個臉部特徵點）</footer>
+<aside class="drawer" id="drawer">
+  <button class="b x" id="infoClose">✕</button>
+  <h2>💡 AI 是怎麼算的？</h2>
+  <div class="ana">用生活的例子，輕鬆看懂</div>
+  <div class="item"><h4>① EAR 眼睛開合程度</h4><p>AI 在每隻眼睛周圍抓 6 個點，計算 <span class="eq">眼睛高度 ÷ 眼睛寬度</span>。</p><p>睜眼約 0.3，閉眼會掉到 0.1 以下。</p><p class="ana">比喻：幫眼睛量「開合的比例」。</p></div>
+  <div class="item"><h4>② 個人化校正（門檻）</h4><p>先記錄 3 秒正常睜眼的數值當基準，<span class="eq">低於基準 × 65%</span> 就算閉眼。</p><p class="ana">比喻：量體溫要先知道你平常幾度，眼睛大小、戴不戴眼鏡都不會影響判斷。</p></div>
+  <div class="item"><h4>③ 眨眼與長閉眼</h4><p>AI 計算每次閉眼持續多久：</p><table><tr><td>未滿 1 秒</td><td>眨眼（正常）</td></tr><tr><td>1 秒以上</td><td>長閉眼（疲勞警訊）</td></tr><tr><td>1.5 秒以上</td><td>危險（可能在打瞌睡）</td></tr></table></div>
+  <div class="item"><h4>④ PERCLOS 閉眼比例</h4><p><span class="eq">閉眼時間 ÷ 總時間</span>。例如 60 秒內閉眼 9 秒 → 15%。</p><p class="ana">比喻：統計「一分鐘裡有幾秒在打瞌睡」。</p></div>
+  <div class="item"><h4>⑤ 打哈欠偵測</h4><p>計算 <span class="eq">嘴巴張開高度 ÷ 嘴巴寬度</span>，數值變大並維持 0.5 秒以上才算一次，避免把說話誤判成哈欠。</p></div>
+  <div class="item"><h4>⑥ 狀態燈號</h4><table><tr><td style="color:var(--ok)">● 清醒</td><td>PERCLOS ＜ 7.5%，且沒有打哈欠</td></tr><tr><td style="color:var(--warn)">● 注意</td><td>PERCLOS 7.5～15%，或 30 秒內有打哈欠</td></tr><tr><td style="color:var(--tired)">● 疲勞</td><td>PERCLOS ≥ 15%</td></tr><tr><td style="color:var(--danger)">● 危險</td><td>連續閉眼 ≥ 1.5 秒</td></tr></table><p class="ana">PERCLOS 以最近 20 秒滾動計算。</p></div>
+  <div class="item"><h4>⑦ 綜合判定（計分制）</h4><p>五項指標超標就加分，像健康檢查的紅字：</p><p><span class="eq">0 分</span> 清醒　<span class="eq">1～2</span> 輕度　<span class="eq">3～4</span> 中度　<span class="eq">≥ 5</span> 重度疲勞</p></div>
+  <div class="item"><h4>⑧ 準確性怎麼算</h4><p><span class="eq">正確率</span> = AI 抓到的 ÷ 實際做的</p><p><span class="eq">漏報率</span> = 沒抓到的 ÷ 實際做的（危險：該叫沒叫）</p><p><span class="eq">誤報率</span> = 眨眼被當疲勞的 ÷ 眨眼次數（困擾：亂叫讓人想關掉）</p></div>
+</aside>
+<script>{const m=document.getElementById("motes");let h="";for(let i=0;i<14;i++){const s=18+(i*37)%46;h+=`<span style="left:${(i*71)%100}%;top:${(i*43)%100}%;width:${s}px;height:${s}px;animation-delay:${-i*1.3}s;animation-duration:${14+i%6*2}s"></span>`}m.innerHTML=h}</script>
+<script type="module">
+const VISION = window.DEMO_VISION || "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const MODEL = window.DEMO_MODEL || "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const $ = (id) => document.getElementById(id);
+const L_EYE = [33, 160, 158, 133, 153, 144], R_EYE = [362, 385, 387, 263, 373, 380], MOUTH = [13, 14, 78, 308];
+const DARK = { 清醒: "#5BBF9A", 注意: "#F2C14E", 疲勞: "#F4A06B", 危險: "#E8798A", 無臉: "#E6DDD0", line: "#2E9C7E", grid: "rgba(150,130,110,.14)", text: "#9A8C7E", ink: "#5A4A3E", thr: "#E8798A", blink: "rgba(120,190,215,.38)", long: "rgba(244,160,107,.38)", yawn: "rgba(200,150,205,.30)", hole: "#FFFDF8", band: ["rgba(91,191,154,.07)", "rgba(120,190,215,.08)", "rgba(244,160,107,.08)", "rgba(200,150,205,.08)"] };
+const LIGHT = { 清醒: "#2E8B57", 注意: "#D9A21B", 疲勞: "#E07B39", 危險: "#C0392B", 無臉: "#c5ccd8", line: "#1F4E79", grid: "#dfe4ec", text: "#5b6577", ink: "#1d2433", thr: "#C0392B", blink: "rgba(127,183,217,.55)", long: "rgba(224,123,57,.35)", yawn: "rgba(142,108,192,.30)", hole: "#ffffff", band: ["#f3f6fa", "#eef6fb", "#fdf3ea", "#f4effa"] };
+let P = DARK;
+const LONG = 1.0, DANGER = 1.5, CAL_N = 90;
+const vid = $("vid"), cv = $("cv"), ctx = cv.getContext("2d");
+let lm = null, TESS = null, running = false, audio = null, sim = false, preview = false, S;
+
+// ---------- top bar ----------
+function greet() { const h = new Date().getHours(); return (h < 11 ? "☀️ 早安" : h < 14 ? "🌤 午安" : h < 18 ? "☕ 午後好" : "🌙 晚安") + "，今天精神好嗎？"; }
+$("clk").textContent = greet(); setInterval(() => { $("clk").textContent = greet(); }, 60000);
+let fpsN = 0, fpsT = performance.now();
+function tickFps(now) { fpsN++; if (now - fpsT > 1000) { $("fps").textContent = Math.round(fpsN * 1000 / (now - fpsT)); fpsN = 0; fpsT = now; } }
+const MST = { ONLINE: "AI 陪伴中", STANDBY: "等待中", LOADING: "準備中…", IDLE: "已完成", ERROR: "載入失敗" };
+function modelState(on, txt) { $("mdot").className = "dot" + (on ? " on" : ""); $("mst").textContent = MST[txt] || txt; }
+$("infoOpen").onclick = () => $("drawer").classList.add("open");
+$("infoClose").onclick = () => $("drawer").classList.remove("open");
+
+function newSession() {
+  S = { frames: [], events: [], base: [], thr: 0.2, t0: 0, timeline: null, segOpen: null, openRun: 0, yawnOn: false, yawnStart: 0, yawnCounted: false,
+        blinks: 0, yawns: 0, lastSeg: -1, natLen: +$("natLen").value, done: false, startedAt: new Date(), lastE: null };
+}
+
+// ---------- timeline (about 55 s with 30 s natural state) ----------
+const N_BLINK = 3, N_CLOSE = 2, N_YAWN = 1;
+function buildTimeline(t) {
+  const tl = []; let c = t;
+  const add = (stage, dur, big, small, extra = {}) => { tl.push({ stage, s: c, e: c + dur, big, small, ...extra }); c += dur; };
+  add("nat", S.natLen, "輕鬆看著螢幕 🍃", "像平常一樣就好，AI 正在幫你記錄。", { say: "請自然看螢幕" });
+  add("gap", 1.5, "接下來，動動眼睛", "跟著提示做就好。", { say: "偵測測試" });
+  add("blink", 6, `眨眨眼 ×${N_BLINK}`, "用平常的速度，每次間隔一兩秒。", { say: "眨眼三次" });
+  for (let i = 1; i <= N_CLOSE; i++) {
+    add("prep", 1.3, `準備閉上眼睛（${i}/${N_CLOSE}）`, "聽到鈴聲，就輕輕閉上。", { say: "準備閉眼" });
+    add("close", 2, `輕輕閉眼 😌（${i}/${N_CLOSE}）`, "聽到下一聲鈴聲再睜開。", { n: i, cueBeep: true, say: "閉眼" });
+    add("open", 1.5, "睜開眼睛 ☀️", "放鬆一下。", { cueBeep: true, say: "睜眼" });
+  }
+  for (let i = 1; i <= N_YAWN; i++) add("yawn", 5, "打個哈欠吧 🥱", "嘴巴張大，維持一兩秒。", { n: i, cueBeep: true, say: "打哈欠" });
+  add("rest", 0.8, "好了", "");
+  return tl;
+}
+const segAt = (t) => S.timeline.findIndex((g) => t >= g.s && t < g.e);
+
+// ---------- audio ----------
+function ensureAudio() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {} }
+// soft chime (wood-block / bell-like) instead of beep
+function beep(f = 880, d = 0.9) {
+  if (!audio || sim) return;
+  const n = audio.currentTime;
+  for (const [mul, vol] of [[1, 0.22], [2.76, 0.06], [5.4, 0.025]]) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f * 0.75 * mul; o.type = "sine";
+    g.gain.setValueAtTime(0.0001, n); g.gain.exponentialRampToValueAtTime(vol, n + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, n + d / mul);
+    o.connect(g).connect(audio.destination); o.start(n); o.stop(n + d + 0.05);
+  }
+}
+
+// ---------- voice prompts (browser built-in speech, zh-TW preferred) ----------
+let VOICE = null, VLIST = [];
+function loadVoices() {
+  const all = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  const zh = all.filter((v) => /^(zh|cmn|yue|vi)/i.test(v.lang));
+  const rank = (v) => (/^vi/i.test(v.lang) ? 3 : /TW|Hant/i.test(v.lang) ? 0 : /HK|yue/i.test(v.lang) ? 1 : 2);
+  VLIST = (zh.length ? zh : all).slice().sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  const hasVi = VLIST.some((v) => /^vi/i.test(v.lang));
+  const sel = $("voiceSel"); if (!sel) return;
+  let saved = ""; try { saved = localStorage.getItem("fatigueVoice") || ""; } catch (e) {}
+  sel.innerHTML = (VLIST.length ? VLIST.map((v, i) => `<option value="${i}">${/^vi/i.test(v.lang) ? "越南語・" : "中文・"}${v.name.replace(/^Microsoft |^Google /, "").replace(/ - .*$/, "").replace(/ Online \(Natural\)/, "")}（${v.lang}）</option>`).join("") : '<option value="">系統預設</option>') + (hasVi ? "" : '<option value="" disabled>越南語（此電腦未安裝語音）</option>');
+  const si = VLIST.findIndex((v) => v.name === saved);
+  if (VLIST.length) sel.value = String(si >= 0 ? si : 0); VOICE = VLIST.length ? VLIST[+sel.value] : null;
+}
+if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+// Vietnamese versions of the spoken prompts (used when a vi-VN voice is selected)
+const VI = { "開始校正": "Bắt đầu hiệu chỉnh", "請自然看螢幕": "Hãy nhìn màn hình tự nhiên", "偵測測試": "Bắt đầu kiểm tra", "眨眼三次": "Chớp mắt ba lần", "準備閉眼": "Chuẩn bị nhắm mắt", "閉眼": "Nhắm mắt", "睜眼": "Mở mắt", "打哈欠": "Hãy ngáp một cái", "測試完成": "Hoàn thành" };
+function speak(text) {
+  if (VOICE && /^vi/i.test(VOICE.lang)) text = VI[text] || text;
+  if (sim || !text || !$("voiceOn").checked || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = VOICE ? VOICE.lang : "zh-TW"; if (VOICE) u.voice = VOICE; u.rate = 1.0; u.volume = 1; speechSynthesis.speak(u); } catch (e) {}
+}
+
+// ---------- core processing ----------
+function perclosAt(t) { let n = 0, c = 0; for (let i = S.frames.length - 1; i >= 0; i--) { const f = S.frames[i]; if (f.t <= t - 20) break; if (f.face) { n++; if (f.closed) c++; } } return n ? c / n : 0; }
+function stateOf(t, closedRun) {
+  if (closedRun >= DANGER) return "危險";
+  const per = perclosAt(t);
+  const recentYawn = S.events.some((e) => e.type === "打哈欠" && e.t > t - 30);
+  if (per >= 0.15) return "疲勞";
+  if (per >= 0.075 || recentYawn) return "注意";
+  return "清醒";
+}
+function process(tAbs, e, mar) {
+  const face = e != null; S.lastE = e;
+  if (!S.timeline) {
+    if (face) {
+      S.base.push(e);
+      S.thr = Math.max(0.12, (S.base.reduce((a, b) => a + b, 0) / S.base.length) * 0.65);
+      setInstr("認識你的眼睛", `請自然睜眼看著鏡頭（約 ${Math.ceil((CAL_N - S.base.length) / 30)} 秒）`, S.base.length / CAL_N); setStep(0);
+      if (S.base.length >= CAL_N) {
+        S.t0 = tAbs; S.timeline = buildTimeline(0);
+        S.events.push({ t: 0, type: "校正完成", dur: 0, note: `基準 EAR ${(S.thr / 0.65).toFixed(3)}，門檻 ${S.thr.toFixed(3)}` }); beep(660);
+      }
+    } else setInstr("咦，看不到你", "請面向鏡頭，光線亮一點會更好。", 0);
+    updateLive(0, e, face ? "清醒" : "無臉", 0, true);
+    return;
+  }
+  const t = (tAbs - S.t0) / 1000;
+  const si = segAt(t);
+  if (si < 0) { finish(); return; }
+  const seg = S.timeline[si];
+  if (si !== S.lastSeg) { S.lastSeg = si; if (seg.cueBeep) beep(seg.stage === "open" ? 520 : 880); if (seg.say) setTimeout(() => speak(seg.say), seg.cueBeep ? 200 : 0); setStep(seg.stage === "nat" ? 1 : 2); }
+  setInstr(seg.big, seg.small, (t - seg.s) / (seg.e - seg.s));
+  const closed = face && e < S.thr;
+  if (closed) { if (!S.segOpen) S.segOpen = { s: t, stage: seg.stage }; S.openRun = 0; S.segOpen.last = t; }
+  else if (S.segOpen) {
+    if (++S.openRun >= 2) {
+      const d = S.segOpen.last - S.segOpen.s + 1 / 30;
+      if (d >= 0.05) { const type = d >= LONG ? "長閉眼" : "眨眼"; S.events.push({ t: S.segOpen.s, type, dur: d, stage: S.segOpen.stage }); if (type === "眨眼") S.blinks++; }
+      S.segOpen = null; S.openRun = 0;
+    }
+  }
+  const closedRun = S.segOpen ? t - S.segOpen.s : 0;
+  if (face && mar > 0.55) {
+    if (!S.yawnOn) { S.yawnOn = true; S.yawnStart = t; S.yawnCounted = false; }
+    if (!S.yawnCounted && t - S.yawnStart >= 0.5) { S.yawnCounted = true; S.yawns++; S.events.push({ t: S.yawnStart, type: "打哈欠", dur: 0, stage: seg.stage }); }
+  } else if (!face || mar < 0.35) {
+    if (S.yawnOn && S.yawnCounted) { const ev = [...S.events].reverse().find((x) => x.type === "打哈欠"); if (ev) ev.dur = t - ev.t; }
+    S.yawnOn = false;
+  }
+  const st = face ? stateOf(t, closedRun) : "無臉";
+  S.frames.push({ t, stage: seg.stage, ear: face ? e : null, mar: face ? mar : null, closed, face, state: st });
+  updateLive(t, e, st, closedRun);
+}
+
+// ---------- live UI ----------
+function setStep(i) { [...$("steps").children].forEach((d, k) => d.className = k < i ? "done" : k === i ? "on" : ""); }
+function setInstr(a, b, p) { $("ibig").textContent = a; $("ismall").textContent = b; $("iprog").style.width = Math.max(0, Math.min(1, p)) * 100 + "%"; }
+function updateLive(t, e, st, closedRun, cal) {
+  if (sim && !preview) return;
+  const fx = (v) => v != null ? v.toFixed(3) : "-.---";
+  $("vEar").textContent = fx(e); $("hEar").textContent = fx(e); $("hThr").textContent = S.base.length ? S.thr.toFixed(3) : "-.---";
+  $("hFace").textContent = e != null ? "看見你了" : "等你出現";
+  $("vBlink").textContent = S.blinks; $("vYawn").textContent = S.yawns; $("vClosed").textContent = (closedRun || 0).toFixed(1) + "s";
+  const m = Math.floor(t / 60), s = (t % 60).toFixed(1).padStart(4, "0"); $("hT").textContent = `${String(m).padStart(2, "0")}:${s}`;
+  document.querySelectorAll(".led").forEach((d) => d.classList.toggle("on", !cal && d.dataset.s === st));
+  drawSpark(t); drawRing(cal ? 0 : perclosAt(t));
+}
+function hiDPI(c) { const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1; if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h]; }
+function drawSpark(t) {
+  const [g, w, h] = hiDPI($("spark")), span = 10, ymax = 0.45, Y = (v) => h - 4 - (v / ymax) * (h - 8);
+  if (S && S.base.length) { g.strokeStyle = "#E8798A"; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(0, Y(S.thr)); g.lineTo(w, Y(S.thr)); g.stroke(); g.setLineDash([]); }
+  g.strokeStyle = "#2E9C7E"; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath(); let first = true;
+  for (let i = S.frames.length - 1; i >= 0; i--) { const f = S.frames[i]; if (f.t < t - span) break; if (f.ear == null) { first = true; continue; } const x = w - (t - f.t) / span * w; if (first) { g.moveTo(x, Y(f.ear)); first = false; } else g.lineTo(x, Y(f.ear)); }
+  g.stroke(); g.shadowBlur = 0;
+}
+function drawRing(per, id = "ringC") {
+  const [g, w, h] = hiDPI($(id)), r = 22, cx = w / 2, cy = 44, frac = Math.min(1, per / 0.3);
+  const col = per >= 0.15 ? "#F4A06B" : per >= 0.075 ? "#F2C14E" : "#5BBF9A";
+  const rays = Math.round(12 * (1 - frac));
+  g.strokeStyle = "#F6B94A"; g.lineWidth = 3; g.lineCap = "round";
+  for (let i = 0; i < 12; i++) { if (i >= rays) break; const a = i / 12 * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)); g.lineTo(cx + Math.cos(a) * (r + 13), cy + Math.sin(a) * (r + 13)); g.stroke(); }
+  const grd = g.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, r); grd.addColorStop(0, "#FFE38A"); grd.addColorStop(1, "#F6B94A");
+  g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+  if (frac > 0.02) { // cloud slides over the sun as PERCLOS rises
+    const ox = cx + 34 - frac * 40, oy = cy + 10; g.fillStyle = "rgba(255,255,255,.96)"; g.strokeStyle = "#D9E3EA"; g.lineWidth = 1.2;
+    g.beginPath(); g.arc(ox - 12, oy, 11, 0, 7); g.arc(ox + 2, oy - 7, 14, 0, 7); g.arc(ox + 16, oy, 10, 0, 7); g.rect(ox - 12, oy, 28, 10); g.fill();
+  }
+  g.fillStyle = col; g.font = '700 20px "Huninn", "Noto Sans TC", "Microsoft JhengHei", sans-serif'; g.textAlign = "center"; g.fillText((per * 100).toFixed(1) + "%", cx, cy + 58);
+  g.fillStyle = "#9A8C7E"; g.font = '11.5px "Huninn", "Noto Sans TC", sans-serif'; g.fillText(per >= 0.15 ? "太陽被雲遮住了" : per >= 0.075 ? "有點雲了" : "陽光滿滿", cx, cy + 76);
+}
+// overlay drawing (mirrored coordinates so text stays readable)
+function drawOverlay(p, e) {
+  const W = cv.width, H = cv.height, X = (q) => (1 - q.x) * W, Yy = (q) => q.y * H;
+  ctx.clearRect(0, 0, W, H);
+  if (TESS) { ctx.strokeStyle = "rgba(255,255,255,.30)"; ctx.lineWidth = 0.6; ctx.beginPath(); for (const c of TESS) { const a = p[c.start], b = p[c.end]; ctx.moveTo(X(a), Yy(a)); ctx.lineTo(X(b), Yy(b)); } ctx.stroke(); }
+  else { ctx.fillStyle = "rgba(255,250,240,.5)"; for (let i = 0; i < p.length; i += 2) ctx.fillRect(X(p[i]) - 1, Yy(p[i]) - 1, 2, 2); }
+  const closed = S && S.base.length >= CAL_N && e < S.thr, col = closed ? "#FF9BAA" : "#FFE2B8";
+  ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 3;
+  for (const idx of [L_EYE, R_EYE]) {
+    ctx.beginPath(); [0, 1, 2, 3, 4, 5, 0].forEach((k, j) => { const q = p[idx[k]]; j ? ctx.lineTo(X(q), Yy(q)) : ctx.moveTo(X(q), Yy(q)); }); ctx.stroke();
+    const xs = idx.map((i) => X(p[i])), ys = idx.map((i) => Yy(p[i])), x0 = Math.min(...xs) - 12, x1 = Math.max(...xs) + 12, yc = (Math.min(...ys) + Math.max(...ys)) / 2, hh = (x1 - x0) * 0.42;
+    const L = 9; ctx.beginPath();
+    [[x0, yc - hh, 1, 1], [x1, yc - hh, -1, 1], [x0, yc + hh, 1, -1], [x1, yc + hh, -1, -1]].forEach(([x, y, sx, sy]) => { ctx.moveTo(x + sx * L, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * L); });
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+  const mq = [p[MOUTH[2]], p[MOUTH[3]], p[MOUTH[0]], p[MOUTH[1]]]; ctx.strokeStyle = "rgba(255,226,184,.85)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(X(mq[0]), Yy(mq[0])); ctx.lineTo(X(mq[2]), Yy(mq[2])); ctx.lineTo(X(mq[1]), Yy(mq[1])); ctx.lineTo(X(mq[3]), Yy(mq[3])); ctx.closePath(); ctx.stroke();
+  const ex = Math.min(...[...L_EYE, ...R_EYE].map((i) => X(p[i]))), ey = Math.min(...[...L_EYE, ...R_EYE].map((i) => Yy(p[i])));
+  ctx.font = `${Math.round(W / 40)}px "Huninn", "Noto Sans TC", "Microsoft JhengHei", sans-serif`; ctx.fillStyle = col; ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 4;
+  ctx.fillText(`${closed ? "閉著眼" : "睜著眼"}　EAR ${e.toFixed(2)}`, ex - 10, ey - 26); ctx.shadowBlur = 0;
+}
+// schematic face for offline preview screenshots (no camera)
+function drawSchematic(e, mar) {
+  const W = cv.width = 960, H = cv.height = 720; ctx.clearRect(0, 0, W, H);
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#FFE9D6"); g.addColorStop(1, "#D9F1E7"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const sun = ctx.createRadialGradient(140, 110, 10, 140, 110, 260); sun.addColorStop(0, "rgba(255,236,170,.75)"); sun.addColorStop(1, "rgba(255,236,170,0)"); ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2 + 20;
+  ctx.fillStyle = "#FFF6EA"; ctx.beginPath(); ctx.ellipse(cx, cy, 190, 240, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "rgba(255,170,160,.25)"; for (const ox of [-110, 110]) { ctx.beginPath(); ctx.ellipse(cx + ox, cy + 45, 34, 20, 0, 0, 7); ctx.fill(); }
+  const closed = S && S.base.length >= CAL_N && e < S.thr, col = closed ? "#E8798A" : "#5A4A3E";
+  for (const ox of [-78, 78]) {
+    const ew = 44, eh = Math.max(2, e * ew * 1.1), ex = cx + ox, ey = cy - 45;
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(ex - ew, ey); ctx.quadraticCurveTo(ex, ey - eh * 2, ex + ew, ey); if (!closed) { ctx.quadraticCurveTo(ex, ey + eh * 2, ex - ew, ey); } ctx.stroke();
+    if (!closed) { ctx.fillStyle = "#5A4A3E"; ctx.beginPath(); ctx.arc(ex, ey, Math.min(14, eh * 0.9), 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex + 4, ey - 4, 3.5, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = closed ? "rgba(232,121,138,.7)" : "rgba(91,191,154,.75)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(ex, ey, 62, 0, 7); ctx.stroke();
+  }
+  const mh = Math.max(4, mar * 60); ctx.strokeStyle = "#E08A7A"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - 40, cy + 110); ctx.quadraticCurveTo(cx, cy + 110 + mh, cx + 40, cy + 110); ctx.stroke();
+  ctx.font = '700 26px "Huninn", "Noto Sans TC", sans-serif'; ctx.fillStyle = col; ctx.fillText(`${closed ? "閉眼中 😌" : "睜眼 👀"}　EAR ${e.toFixed(2)}`, cx - 140, cy - 140);
+  ctx.font = '17px "Huninn", "Noto Sans TC", sans-serif'; ctx.fillStyle = "rgba(90,74,62,.6)"; ctx.fillText("示意畫面 · simulated preview", 36, H - 34);
+}
+
+// ---------- analysis ----------
+const pct = (x) => (x * 100).toFixed(1) + "%";
+function analyze() {
+  const nat = S.timeline.find((g) => g.stage === "nat");
+  const NF = S.frames.filter((f) => f.stage === "nat"), NFf = NF.filter((f) => f.face), natMin = (nat.e - nat.s) / 60;
+  const nEv = S.events.filter((e) => e.stage === "nat"), bl = nEv.filter((e) => e.type === "眨眼" || e.type === "長閉眼");
+  const blinkRate = nEv.filter((e) => e.type === "眨眼").length / natMin;
+  const avgDur = bl.length ? bl.reduce((a, e) => a + e.dur, 0) / bl.length : 0;
+  const longest = bl.length ? Math.max(...bl.map((e) => e.dur)) : 0;
+  const perclos = NFf.length ? NFf.filter((f) => f.closed).length / NFf.length : 0;
+  const yawnRate = nEv.filter((e) => e.type === "打哈欠").length / natMin;
+  const dist = { 清醒: 0, 注意: 0, 疲勞: 0, 危險: 0, 無臉: 0 }; NF.forEach((f) => dist[f.state]++);
+  const pts = { per: perclos >= 0.15 ? 2 : perclos >= 0.075 ? 1 : 0, dur: avgDur > 0.4 ? 1 : 0, long: longest >= 2 ? 2 : longest >= LONG ? 1 : 0, yawn: yawnRate >= 1 ? 1 : 0 };
+  const sc = pts.per + pts.dur + pts.long + pts.yawn;
+  const level = sc === 0 ? "清醒" : sc <= 2 ? "輕度疲勞" : sc <= 4 ? "中度疲勞" : "重度疲勞";
+  const win = (stage) => S.timeline.filter((g) => g.stage === stage), bw = win("blink")[0];
+  const bEv = S.events.filter((e) => e.t >= bw.s && e.t < bw.e);
+  const blinkDet = bEv.filter((e) => e.type === "眨眼").length, fa = bEv.filter((e) => e.type === "長閉眼").length;
+  const lat = [];
+  const closeHit = win("close").map((g) => { const ev = S.events.find((e) => e.type === "長閉眼" && e.t >= g.s - 0.5 && e.t < g.e + 1.0); if (ev) lat.push(Math.max(0, ev.t - g.s) + LONG); return !!ev; });
+  const yawnHit = win("yawn").map((g) => S.events.some((e) => e.type === "打哈欠" && e.t >= g.s - 0.3 && e.t < g.e + 1.0));
+  const hits = closeHit.filter(Boolean).length + yawnHit.filter(Boolean).length, total = closeHit.length + yawnHit.length;
+  return { natMin, blinkRate, avgDur, longest, perclos, yawnRate, dist, level, sc, pts, blinkDet, fa, closeHit, yawnHit, hits, total, lat, natN: NF.length, faceRate: NF.length ? NFf.length / NF.length : 0 };
+}
+function judge(name, v) {
+  const J = { rate: v < 8 ? ["偏低", 1] : v <= 25 ? ["正常", 0] : ["偏高", 1], dur: v <= 0.4 ? ["正常", 0] : ["偏長", 1], long: v < LONG ? ["正常", 0] : v < 2 ? ["注意", 1] : ["過長", 2], per: v < 0.075 ? ["清醒", 0] : v < 0.15 ? ["疲勞", 1] : ["嚴重疲勞", 2], yawn: v < 1 ? ["正常", 0] : ["偏多", 1] }[name];
+  return `<b style="color:${[P.清醒, P.注意, P.危險][J[1]]}">${J[0]}</b>`;
+}
+const tip = (t) => `<span class="tip" data-tip="${t}">i</span>`;
+let LAST = null;
+function finish() {
+  if (S.done) return; S.done = true; running = false;
+  if (!sim) { try { vid.srcObject && vid.srcObject.getTracks().forEach((t) => t.stop()); } catch (e) {} modelState(true, "IDLE"); }
+  beep(660); setTimeout(() => beep(990), 180); setTimeout(() => speak("測試完成"), 400);
+  setStep(3); setInstr("完成囉，辛苦了 ☀️", "往下看看今天的精神小報告。", 1);
+  $("again").disabled = false; $("start").disabled = false; $("start").textContent = "▶ 開始測試";
+  LAST = analyze(); render(LAST);
+}
+function render(A) {
+  $("results").style.display = "block";
+  const d = S.startedAt;
+  $("rmeta").textContent = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} ｜ 自然狀態 ${S.natLen}s ｜ 臉部偵測率 ${pct(A.faceRate)}`;
+  $("t1").innerHTML = [
+    ["眨眼頻率" + tip("自然狀態期間的眨眼次數，換算成每分鐘。疲勞時眨眼可能變多，或變得又慢又長。"), A.blinkRate.toFixed(1) + " 次／分", "約 15～20 次／分", judge("rate", A.blinkRate)],
+    ["平均眨眼時間" + tip("每次閉眼持續時間的平均。越累，眼皮越重，閉眼時間越長。"), A.avgDur.toFixed(2) + " 秒", "0.1～0.4 秒", judge("dur", A.avgDur)],
+    ["最長閉眼時間" + tip("單次閉眼最久的一次。超過 1 秒代表可能出現短暫打瞌睡。"), A.longest.toFixed(2) + " 秒", "＜ 1.0 秒", judge("long", A.longest)],
+    ["PERCLOS" + tip("閉眼時間 ÷ 總時間。例如 60 秒內閉眼 9 秒 = 15%。是國際常用的疲勞指標。"), pct(A.perclos), "＜ 7.5% 清醒；7.5～15% 疲勞；≥ 15% 嚴重", judge("per", A.perclos)],
+    ["打哈欠頻率" + tip("嘴巴張開比例變大並維持 0.5 秒以上算一次，換算成每分鐘。"), A.yawnRate.toFixed(1) + " 次／分", "＜ 1 次／分", judge("yawn", A.yawnRate)],
+  ].map((r) => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
+  const lvCol = { 清醒: P.清醒, 輕度疲勞: P.注意, 中度疲勞: P.疲勞, 重度疲勞: P.危險 }[A.level];
+  $("verd").style.setProperty("--vc", lvCol); $("vLv").textContent = A.level;
+  const reasons = [];
+  if (A.perclos >= 0.075) reasons.push(`PERCLOS 為 ${pct(A.perclos)}`);
+  if (A.avgDur > 0.4) reasons.push(`平均眨眼時間偏長（${A.avgDur.toFixed(2)} 秒）`);
+  if (A.longest >= LONG) reasons.push(`出現 ${A.longest.toFixed(1)} 秒的長閉眼`);
+  if (A.yawnRate >= 1) reasons.push(`打哈欠 ${A.yawnRate.toFixed(1)} 次／分`);
+  $("vTxt").textContent = A.level === "清醒" ? "精神很好！各項指標都很棒，繼續保持 🍃" : `${reasons.join("、")}。${A.level === "輕度疲勞" ? "眼睛有點累囉，記得適時休息一下。" : "眼睛有點累囉，去喝杯溫水、曬曬太陽，休息一下再出發吧 ☀️"}`;
+  $("vScore").textContent = `計分：PERCLOS ${A.pts.per}＋眨眼時間 ${A.pts.dur}＋長閉眼 ${A.pts.long}＋哈欠 ${A.pts.yawn}＝${A.sc} 分`;
+  const r = (n, d) => d ? pct(n / d) : "–", ch = A.closeHit.filter(Boolean).length, yh = A.yawnHit.filter(Boolean).length;
+  $("t2").innerHTML = [
+    ["正常眨眼（不應警示）", N_BLINK, `${A.blinkDet}（判為眨眼）`, "—", "—", A.fa],
+    ["閉眼 2 秒", N_CLOSE, ch, r(ch, N_CLOSE), N_CLOSE - ch, "—"],
+    ["打哈欠", N_YAWN, yh, r(yh, N_YAWN), N_YAWN - yh, "—"],
+  ].map((x) => `<tr>${x.map((c, i) => `<td class="${i ? "n" : ""}">${c}</td>`).join("")}</tr>`).join("");
+  $("kAcc").textContent = r(A.hits, A.total); $("kMiss").textContent = r(A.total - A.hits, A.total); $("kFa").textContent = pct(A.fa / N_BLINK);
+  $("kLat").textContent = A.lat.length ? (A.lat.reduce((a, b) => a + b, 0) / A.lat.length).toFixed(2) + "s" : "–";
+  const tot = Object.values(A.dist).reduce((a, b) => a + b, 0) || 1;
+  $("concl").innerHTML = [
+    `<li><b>狀態監測：</b>自然狀態 ${S.natLen} 秒內，AI 判定為「${A.level}」；清醒狀態占 ${pct(A.dist.清醒 / tot)}，PERCLOS 為 ${pct(A.perclos)}，眨眼頻率 ${A.blinkRate.toFixed(1)} 次／分。</li>`,
+    `<li><b>偵測準確性：</b>腳本動作共 ${A.total} 次，AI 正確偵測 ${A.hits} 次（正確率 ${r(A.hits, A.total)}）；閉眼 ${ch}/${N_CLOSE}、打哈欠 ${yh}/${N_YAWN}；正常眨眼期間誤報 ${A.fa} 次。</li>`,
+    `<li><b>統計分析：</b>系統自動記錄 ${S.frames.length} 幀影像特徵、${S.events.filter((e) => ["眨眼", "長閉眼", "打哈欠"].includes(e.type)).length} 筆事件，即時產生上述統計表與圖表，無需人工計時與計數。</li>`,
+  ].join("");
+  drawCharts();
+  if (!sim) $("results").scrollIntoView({ behavior: "smooth" });
+}
+function drawCharts() { if (!S || !S.done) return; drawTimeline(); drawDonut(LAST.dist); drawEar(); }
+window.addEventListener("beforeprint", () => { P = LIGHT; if (LAST) render(LAST); });
+window.addEventListener("afterprint", () => { P = DARK; if (LAST) render(LAST); });
+
+function prepCanvas(c) {
+  if (!c.dataset.h) c.dataset.h = c.getAttribute("height");
+  const w = c.clientWidth, h = +c.dataset.h, dpr = devicePixelRatio || 1;
+  c.style.height = h + "px"; c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  g.font = '12px "Huninn", "Noto Sans TC", "Microsoft JhengHei", sans-serif'; return [g, w, h];
+}
+function drawTimeline() {
+  const [g, w, h] = prepCanvas($("cTimeline"));
+  const NF = S.frames.filter((f) => f.stage === "nat"); if (!NF.length) return;
+  const t0 = NF[0].t, t1 = NF[NF.length - 1].t, L = 14, R = w - 14, top = 14, bh = 30, X = (t) => L + (t - t0) / (t1 - t0 || 1) * (R - L);
+  for (let i = 0; i < NF.length; i++) { const f = NF[i], nx = i + 1 < NF.length ? NF[i + 1].t : f.t + 1 / 30; g.fillStyle = P[f.state]; g.fillRect(X(f.t), top, Math.max(1, X(nx) - X(f.t) + 0.5), bh); }
+  g.fillStyle = P.text; g.textAlign = "center"; const step = (t1 - t0) > 40 ? 10 : 5;
+  for (let s = 0; s <= t1 - t0 + 0.01; s += step) { g.fillRect(X(t0 + s), top + bh, 1, 5); g.fillText(s + "s", X(t0 + s), top + bh + 18); }
+}
+function drawDonut(dist) {
+  const [g, w, h] = prepCanvas($("cDonut")), tot = Object.values(dist).reduce((a, b) => a + b, 0) || 1;
+  const cx = Math.max(100, w * 0.3), cy = h / 2, r = Math.min(78, h / 2 - 12); let a = -Math.PI / 2;
+  for (const [k, v] of Object.entries(dist)) { if (!v) continue; const da = v / tot * Math.PI * 2; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a, a + da); g.closePath(); g.fillStyle = P[k]; g.fill(); a += da; }
+  g.beginPath(); g.arc(cx, cy, r * 0.62, 0, 7); g.fillStyle = P.hole; g.fill();
+  g.fillStyle = P.ink; g.textAlign = "center"; g.font = '600 19px "Huninn", "Noto Sans TC", sans-serif'; g.fillText(pct(dist.清醒 / tot), cx, cy + 3);
+  g.font = '11px "Microsoft JhengHei", sans-serif'; g.fillStyle = P.text; g.fillText("清醒", cx, cy + 19);
+  g.textAlign = "left"; g.font = '13px "Microsoft JhengHei", sans-serif'; let y = cy - 42;
+  for (const k of ["清醒", "注意", "疲勞", "危險", "無臉"]) { if (k === "無臉" && !dist[k]) continue; g.fillStyle = P[k]; g.fillRect(cx + r + 22, y - 10, 12, 12); g.fillStyle = P.ink; g.fillText(`${k === "無臉" ? "未偵測" : k}　${pct(dist[k] / tot)}`, cx + r + 40, y); y += 22; }
+}
+function drawEar() {
+  const [g, w, h] = prepCanvas($("cEar")), F = S.frames; if (!F.length) return;
+  const L = 44, R = w - 12, T = 26, B = h - 30, t1 = F[F.length - 1].t, ymax = 0.45, X = (t) => L + t / t1 * (R - L), Y = (v) => B - v / ymax * (B - T);
+  const bands = [["nat", "自然狀態", 0], ["blink", "眨眼測試", 1], ["close", "閉眼測試", 2], ["yawn", "哈欠", 3]];
+  for (const [st, lab, ci] of bands) S.timeline.filter((x) => x.stage === st).forEach((sg, i) => {
+    g.fillStyle = P.band[ci]; g.fillRect(X(sg.s), T, X(Math.min(sg.e, t1)) - X(sg.s), B - T);
+    if (i === 0) { g.fillStyle = P.text; g.textAlign = "left"; g.fillText(lab, X(sg.s) + 3, T - 8); }
+  });
+  g.strokeStyle = P.grid; g.lineWidth = 1; g.fillStyle = P.text; g.textAlign = "right";
+  for (let v = 0; v <= 0.4001; v += 0.1) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(R, Y(v)); g.stroke(); g.fillText(v.toFixed(1), L - 6, Y(v) + 4); }
+  g.textAlign = "center"; const step = t1 > 90 ? 15 : 10;
+  for (let s = 0; s <= t1; s += step) g.fillText(s + "s", X(s), B + 16);
+  g.save(); g.translate(12, (T + B) / 2); g.rotate(-Math.PI / 2); g.fillText("EAR", 0, 0); g.restore();
+  for (const e of S.events) {
+    if (e.type === "眨眼") { g.fillStyle = P.blink; g.fillRect(X(e.t), T, Math.max(1.5, X(e.t + e.dur) - X(e.t)), B - T); }
+    if (e.type === "長閉眼") { g.fillStyle = P.long; g.fillRect(X(e.t), T, X(e.t + e.dur) - X(e.t), B - T); }
+    if (e.type === "打哈欠") { g.fillStyle = P.yawn; g.fillRect(X(e.t), T, Math.max(3, X(e.t + (e.dur || 1)) - X(e.t)), B - T); }
+  }
+  g.strokeStyle = P.line; g.lineWidth = 1.3;  g.beginPath(); let first = true;
+  for (const f of F) { if (f.ear == null) { first = true; continue; } const x = X(f.t), y = Y(Math.min(ymax, f.ear)); first ? g.moveTo(x, y) : g.lineTo(x, y); first = false; }
+  g.stroke(); g.shadowBlur = 0;
+  g.strokeStyle = P.thr; g.setLineDash([5, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(L, Y(S.thr)); g.lineTo(R, Y(S.thr)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = P.thr; g.textAlign = "right"; g.fillText(`門檻 ${S.thr.toFixed(3)}`, R - 4, Y(S.thr) - 5);
+}
+window.addEventListener("resize", () => { if (LAST) drawCharts(); });
+
+// ---------- export ----------
+function dl(name, rows) {
+  const blob = new Blob(["﻿" + rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("csv").onclick = () => dl("疲勞偵測_原始數據.csv", [["時間_秒", "階段", "EAR", "MAR", "閉眼", "狀態"], ...S.frames.map((f) => [f.t.toFixed(3), f.stage, f.ear == null ? "" : f.ear.toFixed(4), f.mar == null ? "" : f.mar.toFixed(4), f.closed ? 1 : 0, f.state])]);
+$("csvE").onclick = () => dl("疲勞偵測_事件紀錄.csv", [["時間_秒", "事件", "持續_秒", "階段", "備註"], ...S.events.map((e) => [e.t.toFixed(2), e.type, e.dur ? e.dur.toFixed(2) : "", e.stage || "", e.note || ""])]);
+$("print").onclick = () => window.print();
+
+// ---------- camera loop ----------
+const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const earOf = (p, idx) => (dist2(p[idx[1]], p[idx[5]]) + dist2(p[idx[2]], p[idx[4]])) / (2 * dist2(p[idx[0]], p[idx[3]]));
+function frame() {
+  if (!running) return;
+  const now = performance.now(); tickFps(now);
+  if (vid.readyState >= 2) {
+    if (cv.width !== vid.videoWidth) { cv.width = vid.videoWidth; cv.height = vid.videoHeight; }
+    const res = lm.detectForVideo(vid, now), p = res.faceLandmarks && res.faceLandmarks[0];
+    if (p) { const e = (earOf(p, L_EYE) + earOf(p, R_EYE)) / 2; drawOverlay(p, e); process(now, e, dist2(p[MOUTH[0]], p[MOUTH[1]]) / dist2(p[MOUTH[2]], p[MOUTH[3]])); }
+    else { ctx.clearRect(0, 0, cv.width, cv.height); process(now, null, null); }
+  }
+  if (running) requestAnimationFrame(frame);
+}
+function showErr(m) { $("err").textContent = m; $("err").style.display = "block"; }
+async function start() {
+  ensureAudio(); $("err").style.display = "none"; $("results").style.display = "none"; newSession(); setStep(0);
+  $("start").disabled = true; $("again").disabled = true; $("start").textContent = "載入中…"; modelState(false, "LOADING");
+  try { const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false }); vid.srcObject = stream; await vid.play(); }
+  catch (e) { $("start").disabled = false; $("start").textContent = "▶ 開始測試"; modelState(false, "STANDBY"); return showErr("無法開啟攝影機：請確認已按「允許」，且沒有其他程式正在使用鏡頭。（" + e.name + "）"); }
+  try {
+    if (!lm) {
+      const { FaceLandmarker, FilesetResolver } = await import(VISION + "/vision_bundle.mjs");
+      TESS = FaceLandmarker.FACE_LANDMARKS_TESSELATION || null;
+      const files = await FilesetResolver.forVisionTasks(VISION + "/wasm");
+      const opts = (d) => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: "VIDEO", numFaces: 1 });
+      try { lm = await FaceLandmarker.createFromOptions(files, opts("GPU")); } catch (e) { lm = await FaceLandmarker.createFromOptions(files, opts("CPU")); }
+    }
+  } catch (e) { $("start").disabled = false; $("start").textContent = "▶ 開始測試"; modelState(false, "ERROR"); return showErr("AI 模型載入失敗：請確認電腦已連上網路後重試。（" + (e.message || e) + "）"); }
+  $("idle").style.display = "none"; $("start").textContent = "測試中…"; modelState(true, "ONLINE");
+  running = true; speak("開始校正"); requestAnimationFrame(frame);
+}
+$("start").onclick = start; $("again").onclick = start;
+$("voiceSel").onchange = () => { VOICE = VLIST[+$("voiceSel").value] || null; try { localStorage.setItem("fatigueVoice", VOICE ? VOICE.name : ""); } catch (e) {} speak("準備閉眼"); };
+$("voiceTest").onclick = () => { $("voiceOn").checked = true; speak("準備閉眼"); };
+document.querySelectorAll(".led").forEach(() => {}); drawRing(0);
+
+// =====================================================================
+// Navigation (home / check / drive)
+// =====================================================================
+function showView(v) {
+  $("home").style.display = v === "home" ? "" : "none";
+  $("mode1").style.display = v === "check" ? "" : "none";
+  $("drive").style.display = v === "drive" ? "" : "none";
+  window.scrollTo(0, 0);
+  if (v === "drive") { sizeRoad(); drawRoad(0, 0); drawRing(0, "dRing"); }
+  if (v === "check") { drawRing(0); if (S) drawSpark(S.frames.length ? S.frames[S.frames.length - 1].t : 0); }
+}
+$("goCheck").onclick = () => showView("check");
+$("goDrive").onclick = () => showView("drive");
+$("backHome1").onclick = () => { stopCheck(); showView("home"); };
+$("backHome2").onclick = () => { driveStop(false); showView("home"); };
+function stopCheck() { if (running) { running = false; try { vid.srcObject && vid.srcObject.getTracks().forEach((t) => t.stop()); } catch (e) {} $("start").disabled = false; $("start").textContent = "▶ 開始"; modelState(false, "STANDBY"); } }
+$("dVoice").onchange = () => { $("voiceOn").checked = $("dVoice").checked; };
+
+async function ensureModel() {
+  if (lm) return;
+  const { FaceLandmarker, FilesetResolver } = await import(VISION + "/vision_bundle.mjs");
+  TESS = FaceLandmarker.FACE_LANDMARKS_TESSELATION || null;
+  const files = await FilesetResolver.forVisionTasks(VISION + "/wasm");
+  const opts = (d) => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: "VIDEO", numFaces: 1 });
+  try { lm = await FaceLandmarker.createFromOptions(files, opts("GPU")); } catch (e) { lm = await FaceLandmarker.createFromOptions(files, opts("CPU")); }
+}
+
+// =====================================================================
+// Drive simulation mode: continuous monitoring + graded alerts
+// =====================================================================
+const dvid = $("dvid"), dcv = $("dcv"), dctx = dcv.getContext("2d"), road = $("road");
+let D = null, dRAF = 0, alarmTimer = 0;
+const DCOL = { 清醒: "#5BBF9A", 注意: "#F2C14E", 疲勞: "#F4A06B", 危險: "#E8798A" };
+
+function newDrive(synthetic) {
+  return { on: true, synthetic, cal: [], thr: 0.2, t0: 0, last: 0, frames: [], closedStart: null, openRun: 0, yawnOn: false, yawnStart: 0, yawnCounted: false,
+    lastYawnT: -99, yawns: 0, state: "清醒", prev: "清醒", stateTime: { 清醒: 0, 注意: 0, 疲勞: 0, 危險: 0 }, alerts: { 注意: 0, 疲勞: 0, 危險: 0 },
+    lastAlert: { 注意: -99, 疲勞: -99 }, danger: null, reactions: [], longest: 0, dozeUntil: 0, nextBlink: 2, blinkEnd: 0, startedAt: new Date(), odo: 0, sway: 0 };
+}
+function setD(big, small, p) { $("dBig").textContent = big; $("dSmall").textContent = small; $("dProg").style.width = Math.max(0, Math.min(1, p)) * 100 + "%"; }
+function showErrD(m) { $("dErr").textContent = m; $("dErr").style.display = m ? "block" : "none"; }
+function msg(t) { $("dMsg").innerHTML = t; }
+let bannerT = 0;
+function banner(text, col) { const b = $("banner"); b.textContent = text; b.style.color = col; b.style.display = "block"; clearTimeout(bannerT); bannerT = setTimeout(() => (b.style.display = "none"), 3500); }
+
+async function driveStart() {
+  ensureAudio(); showErrD(""); $("voiceOn").checked = $("dVoice").checked;
+  $("dStart").disabled = true; $("dStart").textContent = "準備中…"; modelState(false, "LOADING");
+  let synthetic = false;
+  try { const st = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false }); dvid.srcObject = st; await dvid.play(); await ensureModel(); }
+  catch (e) { synthetic = true; try { dvid.srcObject && dvid.srcObject.getTracks().forEach((t) => t.stop()); } catch (_) {} dvid.srcObject = null;
+    showErrD("沒有偵測到鏡頭或 AI 模型無法載入，改用「示意臉部」模式：可以按「😴 模擬打瞌睡」體驗警示流程。"); }
+  D = newDrive(synthetic);
+  $("ptag").textContent = synthetic ? "示意臉部" : "鏡頭";
+  $("dStart").textContent = "行駛中…"; $("dStop").disabled = false; $("dDoze").disabled = false;
+  ["cWarn", "cTired", "cDanger"].forEach((id) => ($(id).textContent = "0"));
+  modelState(true, "ONLINE"); speak("開始校正"); msg("🍃 一路順風！");
+  cancelAnimationFrame(dRAF); dRAF = requestAnimationFrame(driveLoop);
+}
+
+function syntheticSample(t) {
+  if (t >= D.nextBlink) { D.blinkEnd = t + 0.12 + Math.random() * 0.15; D.nextBlink = t + 2.6 + Math.random() * 2.4; }
+  const closed = t < D.blinkEnd;
+  return { e: closed ? 0.08 : 0.29 + (Math.random() - 0.5) * 0.02, mar: 0.1, p: null };
+}
+
+function driveLoop(now) {
+  if (!D || !D.on) return;
+  tickFps(now);
+  const tAll = now / 1000;
+  let e = null, mar = null, p = null;
+  if (D.synthetic) { ({ e, mar } = syntheticSample(tAll)); }
+  else if (dvid.readyState >= 2 && lm) {
+    const res = lm.detectForVideo(dvid, now); p = res.faceLandmarks && res.faceLandmarks[0];
+    if (p) { e = (earOf(p, L_EYE) + earOf(p, R_EYE)) / 2; mar = dist2(p[MOUTH[0]], p[MOUTH[1]]) / dist2(p[MOUTH[2]], p[MOUTH[3]]); }
+  }
+  if (tAll < D.dozeUntil && e != null) e = 0.06; // demo: simulated dozing
+  // ----- calibration -----
+  if (D.cal.length < CAL_N) {
+    if (e != null) { D.cal.push(e); D.thr = Math.max(0.12, D.cal.reduce((a, b) => a + b, 0) / D.cal.length * 0.65); setD("認識你的眼睛", `請自然睜眼看著鏡頭（約 ${Math.ceil((CAL_N - D.cal.length) / 30)} 秒）`, D.cal.length / CAL_N); }
+    else setD("咦，看不到你", "請面向鏡頭，光線亮一點會更好。", 0);
+    if (D.cal.length >= CAL_N) { D.t0 = tAll; D.last = tAll; speak("出發囉"); setD("行駛中 🚗", "像平常一樣看前方，累了 AI 會提醒你。", 1); }
+    drawPip(p, e); drawRoad(tAll, 0); dRAF = requestAnimationFrame(driveLoop); return;
+  }
+  const t = tAll - D.t0, dt = Math.min(0.2, tAll - D.last); D.last = tAll;
+  const face = e != null, closed = face && e < D.thr;
+  // ----- eye closure tracking -----
+  if (closed) { if (D.closedStart == null) D.closedStart = t; D.openRun = 0; }
+  else if (D.closedStart != null) {
+    if (++D.openRun >= 2 || !face) {
+      const dur = t - D.closedStart; D.longest = Math.max(D.longest, dur);
+      if (D.danger) { const rt = t - D.danger.start; D.reactions.push(rt); stopAlarm(); banner(`👀 睜眼了！警報後 ${rt.toFixed(1)} 秒`, "#2E9C7E"); }
+      D.closedStart = null; D.openRun = 0;
+    }
+  }
+  const closedRun = D.closedStart != null ? t - D.closedStart : 0;
+  // ----- yawn -----
+  if (face && mar > 0.55) { if (!D.yawnOn) { D.yawnOn = true; D.yawnStart = t; D.yawnCounted = false; } if (!D.yawnCounted && t - D.yawnStart >= 0.5) { D.yawnCounted = true; D.yawns++; D.lastYawnT = t; } }
+  else if (!face || mar < 0.35) D.yawnOn = false;
+  // ----- rolling PERCLOS (20 s) -----
+  D.frames.push({ t, closed, face });
+  while (D.frames.length && D.frames[0].t < t - 20) D.frames.shift();
+  const ff = D.frames.filter((f) => f.face), per = ff.length ? ff.filter((f) => f.closed).length / ff.length : 0;
+  // ----- state -----
+  const perS = t >= 10 ? per : 0; // PERCLOS needs ~10 s of data before it is meaningful
+  let st = closedRun >= DANGER ? "危險" : perS >= 0.15 ? "疲勞" : (perS >= 0.075 || t - D.lastYawnT < 30) ? "注意" : "清醒";
+  if (!face && !D.synthetic) st = D.state === "危險" ? "危險" : D.state;
+  D.prev = D.state; D.state = st; D.stateTime[st] += dt;
+  // ----- graded alerts -----
+  if (st === "危險" && !D.danger) startAlarm(t);
+  if (st === "疲勞" && t - D.lastAlert.疲勞 > 30) {
+    D.lastAlert.疲勞 = t; D.alerts.疲勞++; $("cTired").textContent = D.alerts.疲勞;
+    beep(700); setTimeout(() => beep(700), 260); setTimeout(() => speak("建議到休息站休息"), 600);
+    banner("🍑 疲勞了，建議到休息站休息", "#E07B39"); msg("🍑 <b>疲勞</b>：閉眼比例偏高，建議找個休息站停下來休息。");
+  }
+  if (st === "注意" && D.prev === "清醒" && t - D.lastAlert.注意 > 20) {
+    D.lastAlert.注意 = t; D.alerts.注意++; $("cWarn").textContent = D.alerts.注意;
+    beep(880); setTimeout(() => speak("有點累了，注意精神"), 300);
+    banner("🍯 有點累了，注意精神", "#C9962A"); msg("🍯 <b>注意</b>：眼睛有點累了，開窗透透氣、注意精神。");
+  }
+  if (st === "清醒" && D.prev !== "清醒" && D.prev !== "危險") msg("🍃 精神不錯，繼續保持！");
+  // ----- UI -----
+  $("frame").className = "frame " + (st === "危險" ? "" : st);
+  $("dState").innerHTML = `<span style="color:${DCOL[st]}">●</span> ${st}`;
+  document.querySelectorAll("#dLeds .led").forEach((d) => d.classList.toggle("on", d.dataset.s === st));
+  const mm = Math.floor(t / 60), ss = Math.floor(t % 60); $("dTime").textContent = `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+  drawRing(per, "dRing"); drawPip(p, e);
+  D.sway = D.sway * 0.97 + (closedRun > 0.6 ? Math.min(1, (closedRun - 0.6) / 1.5) : 0) * 0.03;
+  D.odo += dt; drawRoad(D.odo, D.sway);
+  dRAF = requestAnimationFrame(driveLoop);
+}
+
+function startAlarm(t) {
+  D.danger = { start: t }; D.alerts.危險++; $("cDanger").textContent = D.alerts.危險;
+  $("danger").style.display = "flex"; msg("🌷 <b>危險</b>：偵測到連續閉眼！請立刻睜開眼睛。");
+  speak("危險，請睜開眼睛");
+  let k = 0; clearInterval(alarmTimer);
+  alarmTimer = setInterval(() => {
+    if (audio) { const n = audio.currentTime, o = audio.createOscillator(), g = audio.createGain(); o.type = "square"; o.frequency.value = k++ % 2 ? 660 : 990; g.gain.setValueAtTime(0.0001, n); g.gain.exponentialRampToValueAtTime(0.16, n + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, n + 0.32); o.connect(g).connect(audio.destination); o.start(n); o.stop(n + 0.34); }
+    if (navigator.vibrate) navigator.vibrate(250);
+  }, 380);
+}
+function stopAlarm() { clearInterval(alarmTimer); alarmTimer = 0; if (navigator.vibrate) navigator.vibrate(0); $("danger").style.display = "none"; if (D) D.danger = null; msg("🍯 剛剛差點睡著了！建議找地方休息一下。"); }
+
+function driveStop(showSummary = true) {
+  if (!D) return;
+  D.on = false; cancelAnimationFrame(dRAF); stopAlarm();
+  try { dvid.srcObject && dvid.srcObject.getTracks().forEach((t) => t.stop()); } catch (e) {}
+  $("dStart").disabled = false; $("dStart").textContent = "▶ 出發"; $("dStop").disabled = true; $("dDoze").disabled = true; modelState(true, "IDLE");
+  $("frame").className = "frame"; setD("已停車 🅿", "看看這趟的行車小結。", 1);
+  if (showSummary && D.cal.length >= CAL_N) showSummaryModal();
+}
+function fmtDur(s) { const m = Math.floor(s / 60), r = Math.round(s % 60); return m ? `${m} 分 ${r} 秒` : `${r} 秒`; }
+function showSummaryModal() {
+  const tot = Object.values(D.stateTime).reduce((a, b) => a + b, 0) || 1, d = D.startedAt;
+  $("sMeta").textContent = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} 出發${D.synthetic ? "（示意臉部模式）" : ""}`;
+  $("sDur").textContent = fmtDur(tot);
+  $("sDanger").textContent = D.alerts.危險 + " 次"; $("sWarn").textContent = D.alerts.注意 + " 次"; $("sTired").textContent = D.alerts.疲勞 + " 次";
+  $("sLong").textContent = D.longest.toFixed(1) + " 秒";
+  $("sReact").textContent = D.reactions.length ? (D.reactions.reduce((a, b) => a + b, 0) / D.reactions.length).toFixed(1) + " 秒" : "–";
+  $("sBar").innerHTML = ["清醒", "注意", "疲勞", "危險"].map((k) => `<div style="width:${D.stateTime[k] / tot * 100}%;background:${DCOL[k]}"></div>`).join("");
+  $("sLegend").innerHTML = ["清醒", "注意", "疲勞", "危險"].map((k) => `<span><i style="background:${DCOL[k]}"></i>${k} ${(D.stateTime[k] / tot * 100).toFixed(0)}%</span>`).join("");
+  $("sReactList").textContent = D.reactions.length ? "每次危險警報後的睜眼時間：" + D.reactions.map((r) => r.toFixed(1) + " 秒").join("、") : "這趟沒有出現危險警報 👍";
+  const adv = D.alerts.危險 >= 2 ? "這趟出現多次危險警報，代表已經非常疲勞。真的開車時請立刻停到安全的地方休息，小睡 15～20 分鐘再出發 ☕"
+    : D.alerts.危險 === 1 ? "出現 1 次危險警報，差點睡著了！建議到休息站休息一下、喝杯水，再繼續上路 ☀️"
+    : D.alerts.疲勞 ? "有疲勞提醒，眼睛累囉。建議每開 2 小時休息 15 分鐘 🍃"
+    : D.alerts.注意 ? "有一點點累，記得開窗透氣、適時休息 🍃" : "精神很好！一路順風 ☀️";
+  $("sAdvice").textContent = adv;
+  $("sumModal").style.display = "flex";
+}
+$("dStart").onclick = driveStart;
+$("dStop").onclick = () => driveStop(true);
+$("dDoze").onclick = () => { if (D && D.on && D.cal.length >= CAL_N) { D.dozeUntil = performance.now() / 1000 + 2.6; banner("😴 模擬打瞌睡中…", "#9A8C7E"); } };
+$("sClose").onclick = () => { $("sumModal").style.display = "none"; showView("home"); };
+$("sAgain").onclick = () => { $("sumModal").style.display = "none"; driveStart(); };
+
+// ----- pip overlay (camera landmarks or schematic face) -----
+function drawPip(p, e) {
+  const W = dcv.width = dcv.clientWidth * (devicePixelRatio || 1), H = dcv.height = dcv.clientHeight * (devicePixelRatio || 1);
+  dctx.clearRect(0, 0, W, H);
+  const closed = e != null && D && D.cal.length >= CAL_N && e < D.thr, col = closed ? "#FF8FA0" : "#FFE2B8";
+  if (p) {
+    const vw = dvid.videoWidth || 640, vh = dvid.videoHeight || 480, s = Math.max(W / vw, H / vh), ox = (W - vw * s) / 2, oy = (H - vh * s) / 2;
+    const X = (q) => W - (q.x * vw * s + ox), Y = (q) => q.y * vh * s + oy;
+    dctx.strokeStyle = col; dctx.lineWidth = 2 * (devicePixelRatio || 1);
+    for (const idx of [L_EYE, R_EYE]) { const cx = idx.reduce((a, i) => a + X(p[i]), 0) / 6, cy = idx.reduce((a, i) => a + Y(p[i]), 0) / 6, r = Math.abs(X(p[idx[0]]) - X(p[idx[3]])) * 0.9; dctx.beginPath(); dctx.arc(cx, cy, r, 0, 7); dctx.stroke(); }
+    return;
+  }
+  if (!D || !D.synthetic) return;
+  const g = dctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#FFE9D6"); g.addColorStop(1, "#D9F1E7"); dctx.fillStyle = g; dctx.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2 + H * 0.05, rx = W * 0.22, ry = H * 0.4;
+  dctx.fillStyle = "#FFF6EA"; dctx.beginPath(); dctx.ellipse(cx, cy, rx, ry, 0, 0, 7); dctx.fill();
+  dctx.lineCap = "round"; dctx.lineWidth = Math.max(2, W / 120);
+  for (const sx of [-1, 1]) {
+    const ex = cx + sx * rx * 0.42, ey = cy - ry * 0.18, ew = rx * 0.25, eh = (e || 0.3) * ew * 1.1;
+    dctx.strokeStyle = closed ? "#E8798A" : "#5A4A3E"; dctx.beginPath(); dctx.moveTo(ex - ew, ey); dctx.quadraticCurveTo(ex, ey - eh * 2, ex + ew, ey); if (!closed) dctx.quadraticCurveTo(ex, ey + eh * 2, ex - ew, ey); dctx.stroke();
+    if (!closed) { dctx.fillStyle = "#5A4A3E"; dctx.beginPath(); dctx.arc(ex, ey, Math.min(ew * 0.35, eh * 0.9), 0, 7); dctx.fill(); }
+    dctx.strokeStyle = closed ? "rgba(232,121,138,.7)" : "rgba(91,191,154,.75)"; dctx.beginPath(); dctx.arc(ex, ey, ew * 1.45, 0, 7); dctx.stroke();
+  }
+  dctx.strokeStyle = "#E08A7A"; dctx.beginPath(); dctx.moveTo(cx - rx * 0.25, cy + ry * 0.45); dctx.quadraticCurveTo(cx, cy + ry * 0.55, cx + rx * 0.25, cy + ry * 0.45); dctx.stroke();
+}
+
+// ----- road animation -----
+function sizeRoad() { const dpr = devicePixelRatio || 1; road.width = road.clientWidth * dpr; road.height = road.clientHeight * dpr; }
+window.addEventListener("resize", () => { if ($("drive").style.display !== "none") { sizeRoad(); drawRoad(D ? D.odo : 0, 0); } });
+function drawRoad(odo, sway) {
+  if (!road.width) sizeRoad();
+  const g = road.getContext("2d"), W = road.width, H = road.height, hz = H * 0.42, vx = W / 2 + Math.sin(odo * 0.25) * W * 0.04 + sway * W * 0.18;
+  const sky = g.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, "#BFE6F2"); sky.addColorStop(1, "#FFF1DF"); g.fillStyle = sky; g.fillRect(0, 0, W, hz);
+  const sun = g.createRadialGradient(W * 0.78, hz * 0.45, 4, W * 0.78, hz * 0.45, H * 0.16); sun.addColorStop(0, "rgba(255,226,140,1)"); sun.addColorStop(0.35, "rgba(255,214,140,.8)"); sun.addColorStop(1, "rgba(255,214,140,0)"); g.fillStyle = sun; g.fillRect(0, 0, W, hz);
+  g.fillStyle = "#BFE3CF"; g.beginPath(); g.moveTo(0, hz); for (let x = 0; x <= W; x += W / 40) g.lineTo(x, hz - (Math.sin(x / W * 7 + 1) * 0.5 + 0.6) * H * 0.05); g.lineTo(W, hz); g.fill();
+  const gr = g.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, "#CDEBD8"); gr.addColorStop(1, "#A9DCBF"); g.fillStyle = gr; g.fillRect(0, hz, W, H - hz);
+  const L = (y) => (y - hz) / (H - hz);
+  g.fillStyle = "#B8ACA0"; g.beginPath(); g.moveTo(vx - W * 0.01, hz); g.lineTo(vx + W * 0.01, hz); g.lineTo(W * 0.92, H); g.lineTo(W * 0.08, H); g.fill();
+  g.strokeStyle = "#FFF8EE"; g.lineWidth = Math.max(2, W / 260);
+  g.beginPath(); g.moveTo(vx - W * 0.008, hz); g.lineTo(W * 0.12, H); g.moveTo(vx + W * 0.008, hz); g.lineTo(W * 0.88, H); g.stroke();
+  // center dashes moving toward viewer
+  g.fillStyle = "#FFE9A8";
+  for (let i = 0; i < 14; i++) {
+    const z = (i + (odo * 2.2) % 1) / 14;
+    const y0 = hz + (H - hz) * Math.pow(z, 2.2), y1 = hz + (H - hz) * Math.pow(Math.min(1, z + 0.035), 2.2);
+    const x0 = vx + (W / 2 - vx) * L(y0), x1 = vx + (W / 2 - vx) * L(y1), w0 = W * 0.004 + W * 0.012 * L(y0), w1 = W * 0.004 + W * 0.012 * L(y1);
+    g.beginPath(); g.moveTo(x0 - w0, y0); g.lineTo(x0 + w0, y0); g.lineTo(x1 + w1, y1); g.lineTo(x1 - w1, y1); g.fill();
+  }
+  // roadside trees
+  for (let i = 0; i < 8; i++) {
+    const z = (i + (odo * 1.4) % 1) / 8, y = hz + (H - hz) * Math.pow(z, 2.0), k = L(y), sz = H * 0.02 + H * 0.16 * k;
+    for (const side of [-1, 1]) {
+      const x = vx + side * (W * 0.02 + W * 0.62 * k);
+      g.fillStyle = "#A08A72"; g.fillRect(x - sz * 0.06, y - sz * 0.5, sz * 0.12, sz * 0.5);
+      g.fillStyle = i % 2 ? "#7CC9A1" : "#94D3AF"; g.beginPath(); g.arc(x, y - sz * 0.75, sz * 0.38, 0, 7); g.fill();
+    }
+  }
+  // dashboard silhouette
+  g.fillStyle = "rgba(90,74,62,.85)"; g.beginPath(); g.moveTo(0, H); g.lineTo(0, H * 0.9); g.quadraticCurveTo(W / 2, H * 0.82, W, H * 0.9); g.lineTo(W, H); g.fill();
+  if (sway > 0.05) { g.fillStyle = `rgba(90,74,62,${Math.min(0.45, sway * 0.6)})`; g.fillRect(0, 0, W, H); }
+}
+
+// ----- test hook (offline verification only) -----
+window.__drive = { start: driveStart, stop: () => driveStop(true), doze: () => $("dDoze").onclick(), state: () => D && { state: D.state, alerts: D.alerts, reactions: D.reactions, synthetic: D.synthetic, cal: D.cal.length } };
+
+
+// ---------- simulation hook (offline verification / illustration only) ----------
+// profile: "alert" | "tired"; stopAt: seconds after calibration to freeze the live screen (preview capture)
+window.__simulate = (natLen = 30, seed = 7, profile = "alert", stopAt = null) => {
+  let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  sim = true; preview = stopAt != null; $("natLen").value = String(natLen); newSession(); LAST = null;
+  if (preview) { $("results").style.display = "none"; $("idle").style.display = "none"; }
+  const plan = [], tired = profile === "tired";
+  let t = 0.8;
+  while (t < natLen - 0.6) { const d = tired ? (rnd() < 0.25 ? 0.45 + rnd() * 0.2 : 0.2 + rnd() * 0.1) : 0.1 + rnd() * 0.18; plan.push(["c", t, t + d]); t += d + (tired ? 2.4 + rnd() * 2.2 : 2.6 + rnd() * 1.6); }
+  if (tired) { plan.push(["c", natLen * 0.45, natLen * 0.45 + 1.3]); plan.push(["y", natLen * 0.2, natLen * 0.2 + 2.2]); }
+  const tl = buildTimeline(0);
+  const bw = tl.find((g) => g.stage === "blink"); for (let i = 0; i < N_BLINK; i++) plan.push(["c", bw.s + 0.9 + i * 1.6, bw.s + 1.15 + i * 1.6]);
+  tl.filter((g) => g.stage === "close").forEach((g, i) => plan.push([tired && i === 1 ? "h" : "c", g.s + 0.35, g.s + 2.15]));
+  tl.filter((g) => g.stage === "yawn").forEach((g) => plan.push(["y", g.s + 0.8, g.s + 2.6]));
+  const calT = CAL_N / 30, end = tl[tl.length - 1].e, baseE = 0.29;
+  let lastE = 0.29, lastM = 0.1;
+  for (let k = 0; k * 1000 / 30 <= (calT + end + 0.2) * 1000; k++) {
+    const ms = k * 1000 / 30, ts = ms / 1000 - calT;
+    if (stopAt != null && ts >= stopAt) break;
+    const on = (ty) => plan.some(([q, a, b]) => q === ty && ts >= a && ts < b), c = on("c"), hc = on("h"), y = on("y");
+    const drift = tired && ts > 0 && ts < natLen ? 0.02 + 0.015 * Math.sin(ts / 9) : 0;
+    const e = c ? 0.07 + rnd() * 0.04 : hc ? 0.205 + rnd() * 0.02 : baseE + (rnd() - 0.5) * 0.03 - drift - (y ? 0.035 : 0), m = y ? 0.75 + rnd() * 0.1 : 0.08 + rnd() * 0.05;
+    lastE = e; lastM = m; process(ms, e, m); if (S.done) break;
+  }
+  if (preview) { drawSchematic(lastE, lastM); $("fps").textContent = "30"; modelState(true, "ONLINE"); sim = false; preview = false; return null; }
+  if (!S.done) finish();
+  sim = false; return analyze();
+};
+</script>
+</body>
+</html>
