@@ -342,7 +342,7 @@ html{background:#FFFBF3}
     <div class="legend"><span><i style="background:var(--mintD)"></i>EAR</span><span><i style="background:var(--rose)"></i>閉眼門檻</span><span><i style="background:var(--sky)"></i>眨眼</span><span><i style="background:var(--peach)"></i>長閉眼（≥ 1.0 秒）</span><span><i style="background:#9678A0"></i>打哈欠</span></div>
     <div class="cap" style="margin-top:16px">圖 4　頭部角度：左右轉（Yaw）與上下點頭（Pitch）</div>
     <canvas class="chart" id="cHead" height="210"></canvas>
-    <div class="legend"><span><i style="background:var(--sky)"></i>左右轉角度</span><span><i style="background:var(--peach)"></i>上下點頭角度（往下為正）</span><span><i style="background:var(--rose)"></i>分心門檻（轉頭 ±30°、低頭 20°）</span><span><i style="background:#9678A0"></i>偵測到點頭</span></div>
+    <div class="legend"><span><i style="background:var(--sky)"></i>左右轉角度</span><span><i style="background:var(--peach)"></i>上下點頭角度（往下為正）</span><span><i style="background:var(--rose)"></i>分心門檻（轉頭 ±25°、低頭 20°）</span><span><i style="background:#9678A0"></i>偵測到點頭</span></div>
   </div>
   <div class="sec panel">
     <h3>💬 四、小結論</h3>
@@ -649,7 +649,7 @@ function render(A) {
     ["PERCLOS" + tip("閉眼時間 ÷ 總時間。例如 60 秒內閉眼 9 秒 = 15%。是國際常用的疲勞指標。"), pct(A.perclos), "＜ 7.5% 清醒；7.5～15% 疲勞；≥ 15% 嚴重", judge("per", A.perclos)],
     ["打哈欠頻率" + tip("嘴巴張開比例變大並維持 0.5 秒以上算一次，換算成每分鐘。"), A.yawnRate.toFixed(1) + " 次／分", "＜ 1 次／分", judge("yawn", A.yawnRate)],
     ["點頭次數" + tip("頭往下點超過 15° 又在 1.2 秒內抬回來，算一次「點頭打瞌睡」。"), A.natNods + " 次", "0 次", judge("nod", A.natNods)],
-    ["分心時間比例" + tip("轉頭超過 30° 或低頭超過 20° 的時間占比（不列入疲勞計分）。"), pct(A.distractRate), "＜ 10%", judge("dis", A.distractRate)],
+    ["分心時間比例" + tip("轉頭超過 25° 或低頭超過 20° 的時間占比（不列入疲勞計分）。"), pct(A.distractRate), "＜ 10%", judge("dis", A.distractRate)],
   ].map((r) => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
   const lvCol = { 清醒: P.清醒, 輕度疲勞: P.注意, 中度疲勞: P.疲勞, 重度疲勞: P.危險 }[A.level];
   $("verd").style.setProperty("--vc", lvCol); $("vLv").textContent = A.level;
@@ -767,11 +767,14 @@ const earOf = (p, idx) => (dist2(p[idx[1]], p[idx[5]]) + dist2(p[idx[2]], p[idx[
 // ---------- head pose (degrees) from 3D face landmarks ----------
 // yaw: + = turned toward the person's left; pitch: + = looking down; roll: + = tilted
 function headOf(p, vw, vh) {
-  const Q = (i) => ({ x: p[i].x * vw, y: p[i].y * vh, z: p[i].z * vw });
-  const a = Q(33), b = Q(263), top = Q(10), chin = Q(152), R2D = 180 / Math.PI;
-  return { yaw: Math.atan2(b.z - a.z, b.x - a.x) * R2D, pitch: Math.atan2(chin.z - top.z, chin.y - top.y) * R2D, roll: Math.atan2(b.y - a.y, b.x - a.x) * R2D };
+  // 2D ratios (robust on ordinary webcams): where the nose tip sits between the cheek edges / between eye line and chin
+  const X = (i) => p[i].x * vw, Y = (i) => p[i].y * vh, R2D = 180 / Math.PI, cl = (v) => Math.max(-1, Math.min(1, v));
+  const xl = X(234), xr = X(454), w = xr - xl || 1;            // 234 / 454 = cheek edges (image left / right)
+  const yawR = (X(1) - xl) / w - 0.5;                           // 1 = nose tip; >0 when the person turns to their left
+  const eyeY = (Y(33) + Y(263)) / 2, pitR = (Y(1) - eyeY) / ((Y(152) - eyeY) || 1); // 152 = chin; grows when looking down
+  return { yaw: Math.asin(cl(yawR * 2.0)) * R2D, pitch: Math.asin(cl((pitR - 0.45) * 2.2)) * R2D, roll: Math.atan2(Y(263) - Y(33), X(263) - X(33)) * R2D };
 }
-const YAW_T = 30, PITCH_T = 20, DISTRACT_S = 2, TURN_HIT = 25, NOD_DOWN = 15, NOD_BACK = 7, NOD_WIN = 1.2;
+const YAW_T = 25, PITCH_T = 20, DISTRACT_S = 2, TURN_HIT = 20, NOD_DOWN = 15, NOD_BACK = 7, NOD_WIN = 1.2;
 const avgHead = (arr) => ({ yaw: arr.reduce((a, h) => a + h.yaw, 0) / arr.length, pitch: arr.reduce((a, h) => a + h.pitch, 0) / arr.length, roll: arr.reduce((a, h) => a + h.roll, 0) / arr.length });
 const relHead = (h, h0) => (h && h0 ? { yaw: h.yaw - h0.yaw, pitch: h.pitch - h0.pitch, roll: h.roll - h0.roll } : null);
 // nod = head drops more than NOD_DOWN degrees and comes back within NOD_WIN seconds
